@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description"
+    content="Personal Space &amp; Learning Journey Raihan — Mahasiswa pemula yang sedang belajar coding, game, dan eksplorasi digital. A Quiet Mind in a Digital World.">
+  <title>Raihan — A Quiet Mind in a Digital World</title>
+
+  <!-- Google Fonts: Montserrat, Poppins & Fira Code (untuk Terminal) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Montserrat:wght@400;500;600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet">
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <!-- ========================================================
+       FLOATING SETTINGS BUTTON & PANEL
+  ======================================================== -->
+  <button class="floating-settings" id="settingsBtn" aria-label="Buka Pengaturan Tampilan" aria-expanded="false"
+    aria-controls="settingsPanel" title="Pengaturan Tampilan & Partikel">
+    <i class="fa-solid fa-gear"></i>
+  </button>
+
+  <!-- Modal/Panel Pengaturan Interaktif -->
+  <aside class="settings-panel" id="settingsPanel" aria-hidden="true">
+    <div class="settings-header">
+      <div class="settings-title">
+        <i class="fa-solid fa-sliders"></i>
+        <span>Preferensi Tampilan</span>
+      </div>
+      <button class="settings-close" id="settingsCloseBtn" aria-label="Tutup Pengaturan">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <div class="settings-body">
+      <!-- Toggle Partikel -->
+      <div class="setting-item">
+        <div class="setting-info">
+          <label for="particleToggle" class="setting-label">Kunang-Kunang Emas</label>
+          <span class="setting-desc">Aktifkan efek partikel kosmik di latar hero</span>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="particleToggle" checked>
+          <span class="slider round"></span>
+        </label>
+      </div>
+
+      <!-- Slider Intensitas Partikel -->
+      <div class="setting-item flex-col">
+        <div class="setting-row">
+          <label for="particleIntensity" class="setting-label">Kerapatan Partikel</label>
+          <span class="setting-value" id="intensityValue">Sedang</span>
+        </div>
+        <input type="range" id="particleIntensity" min="15" max="65" value="35" class="range-slider">
+        <div class="range-marks">
+          <span>Renggang</span>
+          <span>Sedang</span>
+          <span>Rapat</span>
+        </div>
+      </div>
+
+      <!-- Catatan Teknis Penyimpanan -->
+      <div class="settings-note">
+        <i class="fa-solid fa-circle-info"></i>
+        <span>Pengaturan disimpan di penyimpanan lokal browser Anda (<code>localStorage</code>) untuk sesi
+          berikutnya.</span>
+      </div>
+    </div>
+  </aside>
+  <div class="settings-backdrop" id="settingsBackdrop"></div>
+
+  <!-- ========================================================
+       NAVBAR / HEADER
+  ======================================================== -->
+  <header class="header">
+    <nav class="navbar" id="navbar">
+      <div class="nav-container">
+        <!-- Logo Brand -->
+        <a href="#home" class="logo" aria-label="Kembali ke Beranda">
+          <span class="logo-icon"><i class="fa-solid fa-atom"></i></span>
+          <span class="logo-text">Raihan<span class="logo-accent">.dev</span></span>
+        </a>
+
+        <!-- Hamburger Button (Mobile) -->
+        <button class="nav-toggle" id="navToggle" aria-label="Buka Menu Navigasi" aria-expanded="false"
+          aria-controls="navMenu">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+
+        <!-- Menu Navigasi -->
+        <ul class="nav-menu" id="navMenu">
+          <li class="nav-item"><a href="#home" class="nav-link active">HOME</a></li>
+          <li class="nav-item"><a href="#about" class="nav-link">ABOUT</a></li>
+          <li class="nav-item"><a href="#interests" class="nav-link">INTERESTS</a></li>
+          <li class="nav-item"><a href="#terminal" class="nav-link">TERMINAL</a></li>
+          <li class="nav-item"><a href="#skills" class="nav-link">LEARNING</a></li>
+          <li class="nav-item"><a href="#projects" class="nav-link">PROJECTS</a></li>
+          <li class="nav-item"><a href="#journey" class="nav-link">JOURNEY</a></li>
+          <li class="nav-item"><a href="#contact" class="nav-link nav-btn-outline">CONTACT</a></li>
+        </ul>
+      </div>
+    </nav>
+  </header>
+
+  <!-- ========================================================
+       HERO SECTION (Dark Futuristic Universe + Golden Fireflies)
+  ======================================================== -->
+  <section class="hero-section" id="home">
+    <div class="hero-bg-overlay"></div>
+    <div class="hero-nebula-glow"></div>
+    <canvas id="particlesCanvas" class="particles-canvas"></canvas>
+
+    <div class="hero-content">
+      <!-- Badge Status Eksplorasi -->
+      <div class="hero-badge">
+        <span class="badge-dot"></span>
+        <span class="badge-text">A QUIET MIND IN A DIGITAL WORLD</span>
+      </div>
+
+      <!-- Salam & Identitas -->
+      <p class="hero-greeting">Halo, saya</p>
+      <h1 class="hero-title">
+        <span class="text-gradient">Raihan</span>
+      </h1>
+      <p class="hero-subtitle">
+        =================================<br>
+        Saya tertarik pada teknologi, game, dan cara memecahkan masalah. Saat ini, saya sedang belajar coding dan
+        mengeksplorasi apa yang bisa saya bangun dengan bantuan AI.
+      </p>
+
+      <!-- Identity Status Pill -->
+      <div class="hero-status-pill">
+        <i class="fa-solid fa-moon"></i>
+        <span>Currently learning. Still exploring. One step at a time.</span>
+      </div>
+
+      <!-- Tombol Aksi Hero -->
+      <div class="hero-action">
+        <a href="#about" class="btn btn-gold">Kenali Saya</a>
+        <a href="#terminal" class="btn btn-outline-gold"><i class="fa-solid fa-terminal"></i> Buka Terminal</a>
+      </div>
+
+      <!-- Icon Penunjuk Scroll Bawah -->
+      <a href="#about" class="scroll-down-indicator" aria-label="Scroll ke Bagian Tentang Saya">
+        <i class="fa-solid fa-angle-down"></i>
+      </a>
+    </div>
+
+    <!-- Divider Halus Kosmik (Menggantikan gelombang putih) -->
+    <div class="hero-glow-divider"></div>
+  </section>
+
+  <!-- ========================================================
+       ABOUT SECTION (Tentang Saya & Visi)
+  ======================================================== -->
+  <section class="about-section" id="about">
+    <div class="container">
+      <div class="about-grid">
+
+        <!-- Kolom Foto Profil dengan Glass Card & Golden Aura -->
+        <div class="about-image-wrapper">
+          <div class="about-image-card">
+            <!-- Avatar Futuristik Elegan (SVG) -->
+            <img
+              src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 500' width='100%' height='100%'><defs><linearGradient id='bgGrad' x1='0%25' y1='0%25' x2='100%25' y2='100%25'><stop offset='0%25' stop-color='%230e1320'/><stop offset='100%25' stop-color='%2307090e'/></linearGradient><linearGradient id='goldGrad' x1='0%25' y1='0%25' x2='100%25' y2='100%25'><stop offset='0%25' stop-color='%23F5D98B'/><stop offset='100%25' stop-color='%23D6A94D'/></linearGradient></defs><rect width='400' height='500' fill='url(%23bgGrad)'/><circle cx='200' cy='180' r='68' fill='none' stroke='url(%23goldGrad)' stroke-width='3'/><circle cx='200' cy='180' r='56' fill='%23171f33'/><path d='M130 370 C130 290 270 290 270 370 Z' fill='none' stroke='url(%23goldGrad)' stroke-width='3'/><path d='M140 370 C140 305 260 305 260 370 Z' fill='%23171f33'/><circle cx='200' cy='175' r='32' fill='url(%23goldGrad)' opacity='0.85'/><text x='200' y='425' fill='%23D6A94D' font-family='Montserrat, sans-serif' font-size='13' font-weight='600' letter-spacing='2' text-anchor='middle'>A QUIET MIND</text><text x='200' y='448' fill='%238e9bb0' font-family='Poppins, sans-serif' font-size='11' text-anchor='middle'>Raihan — Personal Space</text></svg>"
+              alt="Avatar Siluet Raihan — A Quiet Mind in a Digital World" class="about-img" id="profileImg">
+
+            <div class="image-overlay-hint">
+              <span><i class="fa-solid fa-moon"></i> A Quiet Mind</span>
+            </div>
+          </div>
+          <div class="image-corner-decorations">
+            <span class="corner top-left"></span>
+            <span class="corner bottom-right"></span>
+          </div>
+        </div>
+
+        <!-- Kolom Deskripsi Diri & Identitas -->
+        <div class="about-info">
+          <div class="section-tag">
+            <i class="fa-solid fa-user"></i>
+            <span>TENTANG SAYA</span>
+          </div>
+          <h2 class="about-title">Menjelajah Dunia Digital dengan <span class="text-gold">Ketenangan</span> &amp; <span
+              class="text-gold">Logika</span></h2>
+
+          <div class="about-text">
+            <p>
+              Halo! Saya <strong>Raihan</strong>, seorang mahasiswa yang menyukai suasana tenang,
+              gelap, serta fokus. Di balik layar, saya memiliki rasa ingin tahu yang besar terhadap teknologi, video
+              game,
+              dan bagaimana logika bekerja memecahkan masalah.
+            </p>
+            <p>
+              Saya masih seorang pemula dalam dunia coding dan belum memiliki pengalaman profesional maupun deretan
+              portofolio
+              yang dapat diklaim. Saat ini, saya sedang tertarik mempelajari <em>vibe coding</em>—yaitu mengeksplorasi
+              dan membangun
+              sesuatu dengan bantuan AI sambil berusaha membaca serta memahami struktur kode yang dihasilkan langkah
+              demi langkah.
+            </p>
+            <p>
+              Website ini hadir untuk tiga hal sederhana: memperkenalkan diri apa adanya, mendokumentasikan perjalanan
+              belajar
+              secara bertahap, dan menjadi fondasi awal untuk karya-karya nyata di masa mendatang.
+            </p>
+          </div>
+
+          <!-- Highlight Poin Cepat -->
+          <div class="about-highlights">
+            <div class="highlight-item">
+              <i class="fa-solid fa-wand-magic-sparkles"></i>
+              <div>
+                <h4>Vibe Coding</h4>
+                <p>Belajar &amp; eksplorasi bersama AI</p>
+              </div>
+            </div>
+            <div class="highlight-item">
+              <i class="fa-solid fa-brain"></i>
+              <div>
+                <h4>Quiet &amp; Curious</h4>
+                <p>Kreatif, logis, &amp; satu langkah sekaligus</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tombol Kontak / Aksi -->
+          <div class="about-action">
+            <a href="#interests" class="btn btn-gold">Lihat Minat Saya</a>
+            <a href="#terminal" class="btn btn-ghost">Buka Terminal <i class="fa-solid fa-terminal"></i></a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================
+       INTERESTS SECTION (Minat & Eksplorasi Autentik)
+  ======================================================== -->
+  <section class="interests-section" id="interests">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-tag">
+          <i class="fa-solid fa-compass"></i>
+          <span>RUANG MINAT</span>
+        </div>
+        <h2 class="section-title">Minat &amp; <span class="text-gold">Eksplorasi</span></h2>
+        <p class="section-subtitle">
+          Bidang-bidang yang memicu rasa ingin tahu saya di dunia digital. Diperlakukan murni sebagai minat personal,
+          bukan bukti atau klaim keahlian.
+        </p>
+      </div>
+
+      <div class="interests-grid">
+        <!-- Minat 1: Technology -->
+        <div class="interest-card">
+          <div class="interest-icon-wrap">
+            <i class="fa-solid fa-microchip"></i>
+          </div>
+          <span class="interest-tag">Minat Personal</span>
+          <h3 class="interest-title">Technology</h3>
+          <p class="interest-desc">
+            Mengamati perkembangan dunia komputasi, perangkat lunak, dan bagaimana teknologi digital memengaruhi cara
+            kita hidup.
+          </p>
+        </div>
+
+        <!-- Minat 2: Gaming -->
+        <div class="interest-card">
+          <div class="interest-icon-wrap">
+            <i class="fa-solid fa-gamepad"></i>
+          </div>
+          <span class="interest-tag">Minat Personal</span>
+          <h3 class="interest-title">Gaming</h3>
+          <p class="interest-desc">
+            Menikmati video game sekaligus mengagumi estetika visual, mekanika sistem, dan logika dunia interaktif di
+            baliknya.
+          </p>
+        </div>
+
+        <!-- Minat 3: Problem Solving -->
+        <div class="interest-card">
+          <div class="interest-icon-wrap">
+            <i class="fa-solid fa-puzzle-piece"></i>
+          </div>
+          <span class="interest-tag">Minat Personal</span>
+          <h3 class="interest-title">Problem Solving</h3>
+          <p class="interest-desc">
+            Menemukan ketenangan saat memecah persoalan yang rumit menjadi langkah-langkah berpikir logis dan teratur.
+          </p>
+        </div>
+
+        <!-- Minat 4: Digital Exploration -->
+        <div class="interest-card">
+          <div class="interest-icon-wrap">
+            <i class="fa-solid fa-compass-drafting"></i>
+          </div>
+          <span class="interest-tag">Minat Personal</span>
+          <h3 class="interest-title">Digital Exploration</h3>
+          <p class="interest-desc">
+            Mengeksplorasi estetika antarmuka bertema gelap, atmosfer tenang, dan sudut-sudut misterius di dunia
+            digital.
+          </p>
+        </div>
+
+        <!-- Minat 5: Vibe Coding -->
+        <div class="interest-card">
+          <div class="interest-icon-wrap">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+          </div>
+          <span class="interest-tag">Minat Personal</span>
+          <h3 class="interest-title">Vibe Coding</h3>
+          <p class="interest-desc">
+            Belajar membangun sesuatu dengan bantuan AI sembari terus membaca, membedah, dan memahami kode yang
+            dihasilkan.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================
+       TERMINAL INTERAKTIF (Futuristic Command Console)
+  ======================================================== -->
+  <section class="terminal-section" id="terminal">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-tag">
+          <i class="fa-solid fa-terminal"></i>
+          <span>INTERACTIVE CONSOLE</span>
+        </div>
+        <h2 class="section-title">Terminal <span class="text-gold">Eksplorasi</span></h2>
+        <p class="section-subtitle">
+          Eksplorasi profil secara santai melalui simulasi antarmuka baris perintah (CLI). Ketik perintah atau klik
+          tombol cepat di
+          bawah.
+        </p>
+      </div>
+
+      <!-- Kotak Terminal -->
+      <div class="terminal-window">
+        <!-- Bar Judul Terminal -->
+        <div class="terminal-bar">
+          <div class="terminal-buttons">
+            <span class="t-btn t-btn-red"></span>
+            <span class="t-btn t-btn-yellow"></span>
+            <span class="t-btn t-btn-green"></span>
+          </div>
+          <div class="terminal-title">
+            <i class="fa-solid fa-microchip"></i> raihan@digital-universe:~ (v1.0.0)
+          </div>
+          <div class="terminal-status">ONLINE</div>
+        </div>
+
+        <!-- Area Log Output Terminal -->
+        <div class="terminal-output" id="terminalOutput" role="log" aria-live="polite">
+          <div class="terminal-line banner">
+            <pre class="ascii-art">
+   ___       _ _                 ___           
+  / _ \___ _(_) |__   __ _ _ __ /   \_____   __
+ / /_)/ _` | | '_ \ / _` | '_ \ / /\ / _ \ \ / /
+/ ___/ (_| | | | | | (_| | | | / /_//  __/\ V / 
+\/    \__,_|_|_| |_|\__,_|_| |/___,' \___| \_/  
+            </pre>
+            <p class="text-gold">Terminal Eksplorasi Raihan — A Quiet Mind in a Digital World</p>
+            <p class="text-muted">Ketik <span class="cmd-tag">help</span> untuk melihat daftar perintah yang tersedia.
+            </p>
+          </div>
+        </div>
+
+        <!-- Bar Input Perintah -->
+        <div class="terminal-input-row">
+          <span class="terminal-prompt">raihan@universe:~$</span>
+          <input type="text" id="terminalInput" class="terminal-input" autocomplete="off" spellcheck="false"
+            placeholder="Ketik perintah (contoh: help, about, interests, learning, projects)..."
+            aria-label="Input Perintah Terminal">
+          <button id="terminalSubmitBtn" class="terminal-submit-btn" aria-label="Jalankan Perintah">
+            <i class="fa-solid fa-arrow-turn-down"></i>
+          </button>
+        </div>
+
+        <!-- Tombol Perintah Cepat untuk Mobile / Pengguna Layar Sentuh -->
+        <div class="terminal-quick-cmds">
+          <span class="quick-title"><i class="fa-solid fa-bolt"></i> Shortcut:</span>
+          <button class="quick-cmd-btn" data-cmd="help">help</button>
+          <button class="quick-cmd-btn" data-cmd="about">about</button>
+          <button class="quick-cmd-btn" data-cmd="interests">interests</button>
+          <button class="quick-cmd-btn" data-cmd="learning">learning</button>
+          <button class="quick-cmd-btn" data-cmd="projects">projects</button>
+          <button class="quick-cmd-btn" data-cmd="clear">clear</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================
+       SKILLS SECTION (Keahlian & Kemampuan Teknis)
+  ======================================================== -->
+  <section class="skills-section" id="skills">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-tag">
+          <i class="fa-solid fa-book-open"></i>
+          <span>FOKUS BELAJAR</span>
+        </div>
+        <h2 class="section-title">Fokus Belajar &amp; <span class="text-gold">Currently Exploring</span></h2>
+        <p class="section-subtitle">
+          Topik-topik yang saat ini sedang saya pelajari secara mandiri. Ini adalah arah belajar dan minat eksplorasi
+          bertahap,
+          bukan klaim penguasaan tingkat lanjut.
+        </p>
+      </div>
+
+      <div class="skills-grid">
+        <!-- Kartu Skill 1 -->
+        <div class="skill-card">
+          <div class="skill-icon-wrap">
+            <i class="fa-brands fa-html5"></i>
+          </div>
+          <h3 class="skill-name">Dasar HTML5</h3>
+          <p class="skill-desc">Mempelajari struktur dokumen semantik, hierarki elemen yang rapi, dan penataan dasar
+            kerangka web.</p>
+          <div class="skill-tags">
+            <span>Struktur</span>
+            <span>Semantik</span>
+            <span>Dasar Web</span>
+          </div>
+        </div>
+
+        <!-- Kartu Skill 2 -->
+        <div class="skill-card">
+          <div class="skill-icon-wrap">
+            <i class="fa-brands fa-css3-alt"></i>
+          </div>
+          <h3 class="skill-name">CSS &amp; Nuansa Gelap</h3>
+          <p class="skill-desc">Mengeksplorasi tata letak Flexbox, variabel warna, serta atmosfer tema gelap yang tenang
+            dan tidak melelahkan mata.</p>
+          <div class="skill-tags">
+            <span>Flexbox</span>
+            <span>Dark Theme</span>
+            <span>Variabel CSS</span>
+          </div>
+        </div>
+
+        <!-- Kartu Skill 3 -->
+        <div class="skill-card">
+          <div class="skill-icon-wrap">
+            <i class="fa-brands fa-js"></i>
+          </div>
+          <h3 class="skill-name">Dasar JavaScript</h3>
+          <p class="skill-desc">Mulai memahami logika dasar pemrograman, variabel, fungsi, event click, dan manipulasi
+            elemen DOM sederhana.</p>
+          <div class="skill-tags">
+            <span>Logika Dasar</span>
+            <span>DOM Events</span>
+            <span>Belajar Pemula</span>
+          </div>
+        </div>
+
+        <!-- Kartu Skill 4 -->
+        <div class="skill-card">
+          <div class="skill-icon-wrap">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+          </div>
+          <h3 class="skill-name">Vibe Coding bersama AI</h3>
+          <p class="skill-desc">Mengeksplorasi pembuatan website dibantu AI, sambil aktif membaca, membedah, dan
+            memahami kode yang dihasilkan.</p>
+          <div class="skill-tags">
+            <span>AI Assisted</span>
+            <span>Eksplorasi</span>
+            <span>Pemahaman Kode</span>
+          </div>
+        </div>
+
+        <!-- Kartu Skill 5 -->
+        <div class="skill-card">
+          <div class="skill-icon-wrap">
+            <i class="fa-solid fa-code-branch"></i>
+          </div>
+          <h3 class="skill-name">Dasar Git &amp; Versi</h3>
+          <p class="skill-desc">Mempelajari perintah dasar commit dan alur penyimpanan kode untuk mendokumentasikan
+            progres belajar mandiri.</p>
+          <div class="skill-tags">
+            <span>Git Dasar</span>
+            <span>Catatan Belajar</span>
+            <span>Workflow</span>
+          </div>
+        </div>
+
+        <!-- Kartu Skill 6 -->
+        <div class="skill-card">
+          <div class="skill-icon-wrap">
+            <i class="fa-solid fa-puzzle-piece"></i>
+          </div>
+          <h3 class="skill-name">Logika &amp; Problem Solving</h3>
+          <p class="skill-desc">Melatih alur berpikir runut dan tenang melalui pemecahan masalah sederhana dan
+            ketertarikan pada mekanisme game.</p>
+          <div class="skill-tags">
+            <span>Berpikir Logis</span>
+            <span>Rasa Ingin Tahu</span>
+            <span>Fokus</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================
+       PROJECTS SECTION (Kartu Proyek Interaktif + Filter + Modal)
+  ======================================================== -->
+  <section class="projects-section" id="projects">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-tag">
+          <i class="fa-solid fa-folder-open"></i>
+          <span>EKSPERIMEN &amp; KARYA</span>
+        </div>
+        <h2 class="section-title">Karya &amp; <span class="text-gold">Proyek Eksplorasi</span></h2>
+        <p class="section-subtitle">
+          Dokumentasi hasil eksperimen dan tahapan belajar nyata. Tidak ada studi kasus fiktif atau klaim hasil kerja
+          yang tidak pernah saya buat.
+        </p>
+      </div>
+
+      <!-- Filter Kategori Proyek -->
+      <div class="project-filters" role="tablist" aria-label="Filter Kategori Proyek">
+        <button class="filter-btn active" data-filter="all" role="tab" aria-selected="true">Semua</button>
+        <button class="filter-btn" data-filter="web" role="tab" aria-selected="false">Web &amp; Vibe Coding</button>
+        <button class="filter-btn" data-filter="visual" role="tab" aria-selected="false">Eksplorasi Visual</button>
+        <button class="filter-btn" data-filter="lab" role="tab" aria-selected="false">Still Exploring</button>
+      </div>
+
+      <!-- Grid Kartu Proyek (Autentik & Jujur) -->
+      <div class="projects-grid" id="projectsGrid">
+
+        <!-- Proyek 1 -->
+        <article class="project-card" data-category="web" data-id="1">
+          <div class="project-thumb">
+            <div class="thumb-badge">IN PROGRESS</div>
+            <div class="project-visual-mock visual-dark-console">
+              <i class="fa-solid fa-code"></i>
+              <span>Personal Website — In Progress</span>
+            </div>
+          </div>
+          <div class="project-info">
+            <span class="project-cat">Web &amp; Vibe Coding</span>
+            <h3 class="project-title">Personal Website — In Progress</h3>
+            <p class="project-desc">Website pribadi yang sedang aktif dikembangkan untuk memperkenalkan diri,
+              mendokumentasikan proses belajar, dan mengeksplorasi desain gelap dengan bantuan AI.</p>
+            <div class="project-tech">
+              <span>HTML5</span>
+              <span>Vanilla CSS</span>
+              <span>JavaScript</span>
+              <span>Vibe Coding</span>
+            </div>
+            <button class="btn btn-outline-gold btn-sm open-project-btn" data-project-id="1">
+              <i class="fa-solid fa-arrow-up-right-from-square"></i> Detail Proyek
+            </button>
+          </div>
+        </article>
+
+        <!-- Proyek 2 -->
+        <article class="project-card" data-category="visual" data-id="2">
+          <div class="project-thumb">
+            <div class="thumb-badge">EKSPERIMEN</div>
+            <div class="project-visual-mock visual-gold-matrix">
+              <i class="fa-solid fa-sparkles"></i>
+              <span>Golden Firefly Simulation</span>
+            </div>
+          </div>
+          <div class="project-info">
+            <span class="project-cat">Eksplorasi Visual</span>
+            <h3 class="project-title">Eksplorasi Estetika Gelap &amp; Cahaya Emas</h3>
+            <p class="project-desc">Eksperimen partikel kunang-kunang di atas canvas 2D yang merefleksikan suasana
+              tenang, suram, misterius, dan ramah di mata.</p>
+            <div class="project-tech">
+              <span>HTML5 Canvas</span>
+              <span>JavaScript</span>
+              <span>Dark Aesthetics</span>
+            </div>
+            <button class="btn btn-outline-gold btn-sm open-project-btn" data-project-id="2">
+              <i class="fa-solid fa-arrow-up-right-from-square"></i> Detail Proyek
+            </button>
+          </div>
+        </article>
+
+        <!-- Proyek 3 -->
+        <article class="project-card" data-category="lab" data-id="3">
+          <div class="project-thumb">
+            <div class="thumb-badge">STILL EXPLORING</div>
+            <div class="project-visual-mock visual-glassmorphism">
+              <i class="fa-solid fa-hourglass-half"></i>
+              <span>Nothing Published Yet</span>
+            </div>
+          </div>
+          <div class="project-info">
+            <span class="project-cat">Still Exploring</span>
+            <h3 class="project-title">Proyek Berikutnya — Belum Dipublikasikan</h3>
+            <p class="project-desc">Saya masih dalam tahap belajar dan bereksperimen. Proyek-proyek baru akan muncul di
+              sini seiring berjalannya proses belajar nyata.</p>
+            <div class="project-tech">
+              <span>Learning Phase</span>
+              <span>Next Step</span>
+              <span>Authentic Journey</span>
+            </div>
+            <button class="btn btn-outline-gold btn-sm open-project-btn" data-project-id="3">
+              <i class="fa-solid fa-arrow-up-right-from-square"></i> Detail Catatan
+            </button>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Modal Detail Proyek Interaktif -->
+  <div class="project-modal" id="projectModal" aria-hidden="true" role="dialog" aria-labelledby="modalTitle">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <button class="modal-close" id="modalCloseBtn" aria-label="Tutup Detail Proyek">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+        <div class="modal-header">
+          <span class="modal-badge" id="modalCategory">Kategori</span>
+          <h3 class="modal-title" id="modalTitle">Judul Proyek</h3>
+        </div>
+        <div class="modal-body">
+          <div class="modal-preview-box" id="modalPreview">
+            <!-- Dinamis via JS -->
+          </div>
+          <div class="modal-section">
+            <h4>Ringkasan Proyek</h4>
+            <p id="modalDescription">Deskripsi proyek akan dimuat di sini.</p>
+          </div>
+          <div class="modal-section">
+            <h4>Teknologi &amp; Fitur</h4>
+            <div class="modal-tech-list" id="modalTech">
+              <!-- Dinamis via JS -->
+            </div>
+          </div>
+          <div class="modal-footer-note">
+            <i class="fa-solid fa-circle-check"></i>
+            <em>Catatan: Seluruh informasi proyek di atas memuat dokumentasi nyata dari proses belajar saya tanpa klaim
+              portofolio buatan.</em>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="modal-backdrop" id="modalBackdrop"></div>
+
+  <!-- ========================================================
+       JOURNEY / TIMELINE SECTION
+  ======================================================== -->
+  <section class="journey-section" id="journey">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-tag">
+          <i class="fa-solid fa-route"></i>
+          <span>PERJALANAN BELAJAR</span>
+        </div>
+        <h2 class="section-title">Learning Roadmap &amp; <span class="text-gold">Proses Belajar</span></h2>
+        <p class="section-subtitle">
+          Catatan terbuka mengenai apa yang sedang dipelajari, hal baru yang disadari, dan target langkah ke depan tanpa
+          rekayasa tanggal atau pencapaian fiktif.
+        </p>
+      </div>
+
+      <div class="timeline">
+        <!-- Milestone 1: Currently Learning -->
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-content">
+            <span class="timeline-date">Currently Learning</span>
+            <h3 class="timeline-title">Dasar Pemrograman Web &amp; Vibe Coding</h3>
+            <p class="timeline-desc">Mempelajari fondasi struktur HTML, styling CSS dengan estetika gelap, dan dasar
+              JavaScript. Mengeksplorasi metode vibe coding—membuat antarmuka dibantu AI sembari berusaha memahami
+              setiap baris kodenya.</p>
+          </div>
+        </div>
+
+        <!-- Milestone 2: Things I Discovered -->
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-content">
+            <span class="timeline-date">Things I Discovered</span>
+            <h3 class="timeline-title">Coding adalah Cara Berpikir, Bukan Hafalan Sintaks</h3>
+            <p class="timeline-desc">Menyadari bahwa pemrograman adalah tentang memecahkan masalah besar menjadi
+              langkah-langkah logis yang tenang, bukan sekadar menghafal sintaks di luar kepala.</p>
+          </div>
+        </div>
+
+        <!-- Milestone 3: Experiments -->
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-content">
+            <span class="timeline-date">Experiments</span>
+            <h3 class="timeline-title">Membangun Ruang Personal Bertema Gelap</h3>
+            <p class="timeline-desc">Bereksperimen dengan website ini: memadukan nuansa hitam kosmik, aksen cahaya emas,
+              partikel kunang-kunang halus, serta terminal interaktif tanpa memalsukan data statistik.</p>
+          </div>
+        </div>
+
+        <!-- Milestone 4: Next Goals -->
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-content">
+            <span class="timeline-date">Next Goals</span>
+            <h3 class="timeline-title">Memperdalam Logika &amp; Menyelesaikan Proyek Mandiri</h3>
+            <p class="timeline-desc">Target ke depan adalah memperkuat pemahaman logika pemrograman, menyelesaikan
+              proyek kecil pertama yang fungsional, dan terus mendokumentasikan progres tanpa tergesa-gesa.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================
+       CONTACT SECTION (Kontak Personal yang Elegan)
+  ======================================================== -->
+  <section class="contact-section" id="contact">
+    <div class="container">
+      <div class="contact-box">
+        <div class="section-tag">
+          <i class="fa-solid fa-moon"></i>
+          <span>RUANG TENANG</span>
+        </div>
+        <h2 class="contact-title">Koneksi &amp; <span class="text-gold">Langkah Mendatang</span></h2>
+        <p class="contact-desc">
+          Saat ini saya belum mempublikasikan saluran kontak publik atau akun media sosial resmi. Bagian ini disiapkan
+          dan akan diperbarui ketika proyek serta saluran komunikasi siap dibuka.
+        </p>
+
+        <!-- Informasi Status Kontak Autentik -->
+        <div class="contact-status-grid">
+          <div class="contact-status-card">
+            <div class="c-icon"><i class="fa-solid fa-hourglass-half"></i></div>
+            <div class="c-info">
+              <span class="c-label">Status Komunikasi</span>
+              <span class="c-val">Saluran Publik Belum Dibuka</span>
+            </div>
+          </div>
+
+          <div class="contact-status-card">
+            <div class="c-icon"><i class="fa-solid fa-user"></i></div>
+            <div class="c-info">
+              <span class="c-label">Identitas</span>
+              <span class="c-val">Raihan — Mahasiswa &amp; Learner</span>
+            </div>
+          </div>
+
+          <div class="contact-status-card">
+            <div class="c-icon"><i class="fa-solid fa-compass"></i></div>
+            <div class="c-info">
+              <span class="c-label">Prinsip</span>
+              <span class="c-val">A Quiet Mind in a Digital World</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="contact-action-note">
+          <span>* Tautan media sosial dan alamat email resmi akan diperbarui saat saya siap membagikan karya dan
+            berkolaborasi.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================
+       FOOTER
+  ======================================================== -->
+  <footer class="footer">
+    <div class="container footer-content">
+      <div class="footer-brand">
+        <span class="logo-icon"><i class="fa-solid fa-atom"></i></span>
+        <span class="logo-text">Raihan<span class="logo-accent">.dev</span></span>
+        <span class="footer-tagline">A Quiet Mind in a Digital World.</span>
+      </div>
+      <p class="footer-copy">&copy; 2026 <strong>Raihan</strong>. Personal Learning Space. Hak cipta dilindungi.</p>
+      <div class="footer-links">
+        <a href="#home">Kembali ke Atas <i class="fa-solid fa-arrow-up"></i></a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Javascript -->
+  <script src="script.js"></script>
+</body>
+
+</html>
