@@ -24,6 +24,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // 7. Animasi Kunang-Kunang Emas (Canvas Particle Physics)
   initFireflyParticles();
+
+  // 8. Signal Portal / Establish Connection (Kontak & Media Sosial)
+  initContactPortal();
 });
 
 // ========================================================
@@ -1056,4 +1059,117 @@ function initFireflyParticles() {
 
   animate();
 }
+
+// ========================================================
+// 8. SIGNAL PORTAL / ESTABLISH CONNECTION
+// Interaksi Kontak & Salin Email dengan Fallback & Live Feedback
+// ========================================================
+function initContactPortal() {
+  const copyEmailBtn = document.getElementById('copyEmailBtn');
+  const copyBtnText = document.getElementById('copyBtnText');
+  const copyIcon = document.getElementById('copyIcon');
+  const portalToast = document.getElementById('portalToast');
+  const portalToastText = document.getElementById('portalToastText');
+  const signalPortal = document.getElementById('signal-portal');
+  const contactNavLink = document.querySelector('.nav-link[href="#contact"]');
+
+  if (!copyEmailBtn) return;
+
+  let resetTimeout = null;
+  let toastTimeout = null;
+
+  // Fungsi menampilkan notifikasi toast
+  const showToast = (message) => {
+    if (!portalToast) return;
+    if (portalToastText) portalToastText.textContent = message;
+
+    portalToast.classList.add('show');
+    portalToast.setAttribute('aria-hidden', 'false');
+
+    if (toastTimeout) clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(() => {
+      portalToast.classList.remove('show');
+      portalToast.setAttribute('aria-hidden', 'true');
+    }, 2800);
+  };
+
+  // Logika penyalinan teks tahan banting (Modern API + Fallback)
+  const copyTextToClipboard = async (text) => {
+    // 1. Coba Clipboard API modern jika didukung dan secure context
+    if (navigator.clipboard && window.isSecureContext) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch (err) {
+        console.warn('Clipboard API gagal, beralih ke metode fallback:', err);
+      }
+    }
+
+    // 2. Fallback menggunakan elemen textarea sementara
+    try {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.left = '-9999px';
+      textarea.style.top = '-9999px';
+      textarea.setAttribute('readonly', '');
+      document.body.appendChild(textarea);
+      textarea.focus();
+      textarea.select();
+      const success = document.execCommand('copy');
+      document.body.removeChild(textarea);
+      return success;
+    } catch (err) {
+      console.error('Fallback copy gagal:', err);
+      return false;
+    }
+  };
+
+  // Event Listener Klik Tombol Salin Email
+  copyEmailBtn.addEventListener('click', async () => {
+    const emailToCopy = copyEmailBtn.getAttribute('data-copy') || 
+      (document.getElementById('portalEmailText') ? document.getElementById('portalEmailText').textContent.trim() : 'raihan@example.com');
+
+    const isSuccess = await copyTextToClipboard(emailToCopy);
+
+    if (isSuccess) {
+      // Ubah tampilan tombol menjadi feedback sukses
+      copyEmailBtn.classList.add('copied');
+      if (copyBtnText) copyBtnText.textContent = 'Tersalin!';
+      if (copyIcon) {
+        copyIcon.className = 'fa-solid fa-check';
+      }
+
+      showToast(`Alamat email (${emailToCopy}) berhasil disalin!`);
+
+      // Kembalikan ke keadaan semula setelah 2.5 detik
+      if (resetTimeout) clearTimeout(resetTimeout);
+      resetTimeout = setTimeout(() => {
+        copyEmailBtn.classList.remove('copied');
+        if (copyBtnText) copyBtnText.textContent = 'Copy Address';
+        if (copyIcon) {
+          copyIcon.className = 'fa-regular fa-copy';
+        }
+      }, 2500);
+    } else {
+      showToast('Gagal menyalin otomatis. Silakan salin manual.');
+    }
+  });
+
+  // Sinkronisasi Scroll: Sorot link CONTACT pada navbar saat Signal Portal terlihat di layar
+  if (signalPortal && contactNavLink) {
+    window.addEventListener('scroll', () => {
+      const scrollY = window.scrollY;
+      const triggerOffset = scrollY + 160;
+      const portalTop = signalPortal.offsetTop;
+      const portalHeight = signalPortal.offsetHeight;
+
+      if (triggerOffset >= portalTop && triggerOffset < portalTop + portalHeight) {
+        document.querySelectorAll('.nav-menu .nav-link').forEach(link => link.classList.remove('active'));
+        contactNavLink.classList.add('active');
+      }
+    }, { passive: true });
+  }
+}
+
 
