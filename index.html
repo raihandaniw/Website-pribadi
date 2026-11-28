@@ -25,6 +25,91 @@
 <body>
 
   <!-- ========================================================
+
+  ======================================================== -->
+  <svg aria-hidden="true" style="position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none;"
+    xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="chosoMarkGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#FF3856" />
+        <stop offset="50%" stop-color="#E61937" />
+        <stop offset="100%" stop-color="#8E0A1E" />
+      </linearGradient>
+      <linearGradient id="chosoBridgeGrad" x1="0%" y1="50%" x2="100%" y2="50%">
+        <stop offset="0%" stop-color="#8E0A1E" />
+        <stop offset="25%" stop-color="#E61937" />
+        <stop offset="50%" stop-color="#FF3856" />
+        <stop offset="75%" stop-color="#E61937" />
+        <stop offset="100%" stop-color="#8E0A1E" />
+      </linearGradient>
+
+      <symbol id="choso-facial-marking" viewBox="0 0 400 320">
+        <!-- 1. Dua garis vertikal pendek di bagian atas, meruncing ke atas, dasar rata di atas celah mata -->
+        <!-- Kiri Atas -->
+        <path d="M 103 24 Q 98 68 95 112 L 107 112 Q 105 68 103 24 Z" fill="url(#chosoMarkGrad)" />
+        <!-- Kanan Atas (Simetris) -->
+        <path d="M 297 24 Q 302 68 305 112 L 293 112 Q 295 68 297 24 Z" fill="url(#chosoMarkGrad)" />
+
+        <!-- 2. Dua garis vertikal bawah yang memanjang & berakhir dengan ujung duri/panah berlapis -->
+        <!-- Kiri Bawah -->
+        <path d="
+          M 94 148
+          L 107 148
+          Q 104 195 103 244
+          L 111 238 L 103.5 256
+          L 110 251 L 103 268
+          L 108 264 L 101 282
+          L 100.5 304
+          L 99 282
+          L 92 264 L 97 268
+          L 90 251 L 96.5 256
+          L 89 238 L 97 244
+          Q 96 195 94 148 Z" fill="url(#chosoMarkGrad)" />
+
+        <!-- Kanan Bawah (Simetris) -->
+        <path d="
+          M 306 148
+          L 293 148
+          Q 296 195 297 244
+          L 289 238 L 296.5 256
+          L 290 251 L 297 268
+          L 292 264 L 299 282
+          L 299.5 304
+          L 301 282
+          L 308 264 L 303 268
+          L 310 251 L 303.5 256
+          L 311 238 L 303 244
+          Q 304 195 306 148 Z" fill="url(#chosoMarkGrad)" />
+
+        <!-- 3. Garis horizontal melengkung melintasi tengah (tebal di jembatan tengah, menipis ke luar, ujung berduri) -->
+        <path d="
+          M 8 194
+          L 26 187 L 20 194
+          L 37 188 L 31 195
+          L 48 190 L 42 197
+          Q 75 203 102 204
+          Q 155 200 200 183
+          Q 245 200 298 204
+          Q 325 203 358 197
+          L 352 190 L 369 195
+          L 363 188 L 380 194
+          L 374 187 L 392 194
+          L 373 203 L 378 198
+          L 361 205 L 366 200
+          L 349 206 L 354 201
+          Q 324 210 298 211
+          Q 245 211 200 198
+          Q 155 211 102 211
+          Q 76 210 46 201
+          L 51 206 L 34 200
+          L 39 205 L 22 198
+          L 27 203 Z" fill="url(#chosoBridgeGrad)" />
+      </symbol>
+    </defs>
+  </svg>
+
+
+  <!-- ========================================================
        FLOATING SETTINGS BUTTON & PANEL
   ======================================================== -->
   <button class="floating-settings" id="settingsBtn" aria-label="Buka Pengaturan Tampilan" aria-expanded="false"
@@ -48,7 +133,7 @@
       <!-- Toggle Partikel -->
       <div class="setting-item">
         <div class="setting-info">
-          <label for="particleToggle" class="setting-label">Kunang-Kunang Emas</label>
+          <label for="particleToggle" class="setting-label">Partikel Crimson Bloodline</label>
           <span class="setting-desc">Aktifkan efek partikel kosmik di latar hero</span>
         </div>
         <label class="switch">
@@ -77,9 +162,43 @@
         <span>Pengaturan disimpan di penyimpanan lokal browser Anda (<code>localStorage</code>) untuk sesi
           berikutnya.</span>
       </div>
+      <div class="settings-note music-note">
+        <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+        <span>Semakin rapat settinggan partikel maka semakin berat kinerja device.
+          harap berhati-hati dalam menggunakan fitur.</span>
+      </div>
+      <div class="settings-note music-note">
+        <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+        <span>Musik latar digunakan untuk melengkapi pengalaman menjelajahi website. Anda dapat mengatur pemutaran musik
+          melalui kontrol audio yang tersedia.</span>
+      </div>
     </div>
   </aside>
   <div class="settings-backdrop" id="settingsBackdrop"></div>
+
+  <!-- Kontrol Musik Latar -->
+  <section class="floating-music" id="musicControl" aria-label="Kontrol musik latar">
+    <audio id="backgroundMusic" src="assets/background-music.mp3" preload="auto" loop aria-hidden="true"></audio>
+    <div class="music-control-row">
+      <button class="music-play-button" id="musicPlayButton" type="button" aria-label="Aktifkan Musik">
+        <i class="fa-solid fa-play" aria-hidden="true"></i>
+        <span id="musicPlayLabel">Aktifkan Musik</span>
+      </button>
+      <span class="music-status" id="musicStatus" role="status" aria-live="polite">Menyiapkan musik</span>
+      <div class="music-equalizer" aria-hidden="true">
+        <span></span><span></span><span></span><span></span>
+      </div>
+      <button class="music-mute-button" id="musicMuteButton" type="button" aria-label="Bisukan musik"
+        aria-pressed="false">
+        <i class="fa-solid fa-volume-high" aria-hidden="true"></i>
+      </button>
+    </div>
+    <div class="music-volume-row">
+      <label for="musicVolume">Volume</label>
+      <input id="musicVolume" type="range" min="0" max="1" step="0.01" value="0.35">
+      <output id="musicVolumeValue" for="musicVolume">35%</output>
+    </div>
+  </section>
 
   <!-- ========================================================
        NAVBAR / HEADER
@@ -105,9 +224,9 @@
           <li class="nav-item"><a href="#about" class="nav-link">ABOUT</a></li>
           <li class="nav-item"><a href="#interests" class="nav-link">INTERESTS</a></li>
           <li class="nav-item"><a href="#terminal" class="nav-link">TERMINAL</a></li>
-          <li class="nav-item"><a href="#skills" class="nav-link">LEARNING</a></li>
+          <li class="nav-item"><a href="#skills" class="nav-link">SKILLS</a></li>
           <li class="nav-item"><a href="#projects" class="nav-link">PROJECTS</a></li>
-          <li class="nav-item"><a href="learning.html" class="nav-link">KNOWLEDGE</a></li>
+          <li class="nav-item"><a href="kaderisasi.html" class="nav-link">PARTISI ARCHIVE</a></li>
           <li class="nav-item"><a href="#contact" class="nav-link nav-btn-outline">CONTACT</a></li>
         </ul>
       </div>
@@ -120,46 +239,142 @@
   <section class="hero-section" id="home">
     <div class="hero-bg-overlay"></div>
     <div class="hero-nebula-glow"></div>
+    <!-- Flowing Fabric Crimson Background Layer -->
+    <div class="hero-fabric-layer" aria-hidden="true"></div>
     <canvas id="particlesCanvas" class="particles-canvas"></canvas>
 
-    <div class="hero-content">
-      <!-- Badge Status Eksplorasi -->
-      <div class="hero-badge">
-        <span class="badge-dot"></span>
-        <span class="badge-text">A QUIET MIND IN A DIGITAL WORLD</span>
+    <div class="hero-container">
+      <!-- KOLOM KIRI: Teks Perkenalan & Tombol -->
+      <div class="hero-left">
+        <!-- Badge Status Eksplorasi -->
+        <div class="hero-badge">
+          <span class="badge-dot"></span>
+          <span class="badge-text">=============================</span>
+        </div>
+
+        <!-- Salam & Identitas -->
+        <p class="hero-greeting">· Halo, saya</p>
+        <h1 class="hero-title">
+          <span class="text-gradient">Raihan</span>
+        </h1>
+
+        <p class="hero-subtitle">
+          Saya tertarik pada teknologi, game, dan cara memecahkan masalah. Saat ini, saya sedang belajar coding dan
+          mengeksplorasi apa yang bisa saya bangun dengan bantuan AI.
+        </p>
+
+        <!-- Identity Status Pill -->
+        <div class="hero-status-pill">
+          <i class="fa-solid fa-droplet"></i>
+          <span>Currently learning. Still exploring. One step at a time.</span>
+        </div>
+
+        <!-- Tombol Aksi Hero -->
+        <div class="hero-action">
+          <a href="#about" class="btn btn-gold">Kenali Saya</a>
+          <a href="#terminal" class="btn btn-outline-gold"><i class="fa-solid fa-terminal"></i> Buka Terminal</a>
+        </div>
       </div>
 
-      <!-- Salam & Identitas -->
-      <p class="hero-greeting">Halo, saya</p>
-      <h1 class="hero-title">
-        <span class="text-gradient">Raihan</span>
-      </h1>
-      <p class="hero-subtitle">
-        =================================<br>
-        Saya tertarik pada teknologi, game, dan cara memecahkan masalah. Saat ini, saya sedang belajar coding dan
-        mengeksplorasi apa yang bisa saya bangun dengan bantuan AI.
-      </p>
+      <!-- KOLOM KANAN: Blood Sigil Visual Abstrak -->
+      <div class="hero-right" aria-hidden="true">
+        <!-- Watermark Dekoratif: Choso Facial Marking di belakang Blood Sigil -->
+        <div class="hero-marking-watermark">
+          <svg class="choso-marking-svg" aria-hidden="true">
+            <use href="#choso-facial-marking" />
+          </svg>
+        </div>
+        <!-- Blood Sigil: SVG Lingkaran Energi Abstrak dengan Rotasi Lambat -->
+        <div class="blood-sigil-wrapper">
+          <svg class="blood-sigil-svg" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="sigilGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#FF3856" stop-opacity="0.9" />
+                <stop offset="45%" stop-color="#E61937" stop-opacity="0.6" />
+                <stop offset="100%" stop-color="#8E0A1E" stop-opacity="0" />
+              </radialGradient>
+              <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95" />
+                <stop offset="40%" stop-color="#FF5E78" stop-opacity="0.8" />
+                <stop offset="100%" stop-color="#E61937" stop-opacity="0.3" />
+              </radialGradient>
+            </defs>
 
-      <!-- Identity Status Pill -->
-      <div class="hero-status-pill">
-        <i class="fa-solid fa-moon"></i>
-        <span>Currently learning. Still exploring. One step at a time.</span>
+            <!-- Ambient outer glow -->
+            <circle cx="200" cy="200" r="195" fill="url(#sigilGlow)" opacity="0.18" />
+
+            <!-- Outer ring with notch pattern -->
+            <circle cx="200" cy="200" r="165" fill="none" stroke="#E61937" stroke-width="1" stroke-dasharray="6 8"
+              opacity="0.4" />
+            <circle cx="200" cy="200" r="145" fill="none" stroke="#FF3856" stroke-width="1.5" stroke-dasharray="2 10"
+              opacity="0.6" />
+
+            <!-- Middle decorative ring -->
+            <circle cx="200" cy="200" r="120" fill="none" stroke="#E61937" stroke-width="2" opacity="0.5" />
+
+            <!-- 8-pointed energy lines (cardinal + diagonal) -->
+            <!-- Cardinal lines -->
+            <line x1="200" y1="80" x2="200" y2="135" stroke="#FF3856" stroke-width="2" opacity="0.8" />
+            <line x1="200" y1="265" x2="200" y2="320" stroke="#FF3856" stroke-width="2" opacity="0.8" />
+            <line x1="80" y1="200" x2="135" y2="200" stroke="#FF3856" stroke-width="2" opacity="0.8" />
+            <line x1="265" y1="200" x2="320" y2="200" stroke="#FF3856" stroke-width="2" opacity="0.8" />
+            <!-- Diagonal lines -->
+            <line x1="115" y1="115" x2="153" y2="153" stroke="#E61937" stroke-width="1.5" opacity="0.65" />
+            <line x1="247" y1="247" x2="285" y2="285" stroke="#E61937" stroke-width="1.5" opacity="0.65" />
+            <line x1="285" y1="115" x2="247" y2="153" stroke="#E61937" stroke-width="1.5" opacity="0.65" />
+            <line x1="153" y1="247" x2="115" y2="285" stroke="#E61937" stroke-width="1.5" opacity="0.65" />
+
+            <!-- Inner energy ring -->
+            <circle cx="200" cy="200" r="88" fill="none" stroke="#FF5E78" stroke-width="1" stroke-dasharray="3 7"
+              opacity="0.7" />
+
+            <!-- Inner cross/seal -->
+            <line x1="200" y1="145" x2="200" y2="180" stroke="#FF3856" stroke-width="2.5" opacity="0.9" />
+            <line x1="200" y1="220" x2="200" y2="255" stroke="#FF3856" stroke-width="2.5" opacity="0.9" />
+            <line x1="145" y1="200" x2="180" y2="200" stroke="#FF3856" stroke-width="2.5" opacity="0.9" />
+            <line x1="220" y1="200" x2="255" y2="200" stroke="#FF3856" stroke-width="2.5" opacity="0.9" />
+
+            <!-- Inner diamond nodes at 4 cardinal directions -->
+            <rect x="192" y="134" width="16" height="16" transform="rotate(45 200 142)" fill="#E61937" opacity="0.85" />
+            <rect x="192" y="244" width="16" height="16" transform="rotate(45 200 252)" fill="#E61937" opacity="0.85" />
+            <rect x="134" y="192" width="16" height="16" transform="rotate(45 142 200)" fill="#E61937" opacity="0.85" />
+            <rect x="244" y="192" width="16" height="16" transform="rotate(45 252 200)" fill="#E61937" opacity="0.85" />
+
+            <!-- Central core radiant glow -->
+            <circle cx="200" cy="200" r="30" fill="url(#sigilGlow)" opacity="0.65" />
+            <circle cx="200" cy="200" r="16" fill="url(#coreGlow)" opacity="0.9" />
+            <circle cx="200" cy="200" r="6" fill="#ffffff" opacity="1" />
+          </svg>
+
+          <!-- Outer rotating ring (CSS animation) -->
+          <div class="blood-sigil-ring ring-outer"></div>
+          <div class="blood-sigil-ring ring-mid"></div>
+          <div class="blood-sigil-ring ring-inner"></div>
+
+          <!-- Floating blood energy particles (CSS) -->
+          <div class="sigil-energy-node" style="top:12%;left:50%;"></div>
+          <div class="sigil-energy-node" style="top:50%;left:88%;"></div>
+          <div class="sigil-energy-node" style="top:88%;left:50%;"></div>
+          <div class="sigil-energy-node" style="top:50%;left:12%;"></div>
+        </div>
+
+        <!-- Flowing vertical abstract blood stream lines -->
+        <div class="hero-blood-streams" aria-hidden="true">
+          <span class="stream s1"></span>
+          <span class="stream s2"></span>
+          <span class="stream s3"></span>
+        </div>
       </div>
-
-      <!-- Tombol Aksi Hero -->
-      <div class="hero-action">
-        <a href="#about" class="btn btn-gold">Kenali Saya</a>
-        <a href="#terminal" class="btn btn-outline-gold"><i class="fa-solid fa-terminal"></i> Buka Terminal</a>
-      </div>
-
-      <!-- Icon Penunjuk Scroll Bawah -->
-      <a href="#about" class="scroll-down-indicator" aria-label="Scroll ke Bagian Tentang Saya">
-        <i class="fa-solid fa-angle-down"></i>
-      </a>
     </div>
 
-    <!-- Divider Halus Kosmik (Menggantikan gelombang putih) -->
+    <!-- Icon Penunjuk Scroll Bawah -->
+    <a href="#about" class="scroll-down-indicator" aria-label="Scroll ke Bagian Tentang Saya">
+      <i class="fa-solid fa-angle-down"></i>
+    </a>
+
+    <!-- Divider Halus Kosmik -->
     <div class="hero-glow-divider"></div>
+    <div class="bloodline-divider" aria-hidden="true"></div>
   </section>
 
   <!-- ========================================================
@@ -169,21 +384,51 @@
     <div class="container">
       <div class="about-grid">
 
-        <!-- Kolom Foto Profil dengan Glass Card & Golden Aura -->
+        <!-- Kolom Foto Profil -->
         <div class="about-image-wrapper">
           <div class="about-image-card">
-            <!-- Avatar Futuristik Elegan (SVG) -->
-            <img
-              src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 500' width='100%' height='100%'><defs><linearGradient id='bgGrad' x1='0%25' y1='0%25' x2='100%25' y2='100%25'><stop offset='0%25' stop-color='%230e1320'/><stop offset='100%25' stop-color='%2307090e'/></linearGradient><linearGradient id='goldGrad' x1='0%25' y1='0%25' x2='100%25' y2='100%25'><stop offset='0%25' stop-color='%23F5D98B'/><stop offset='100%25' stop-color='%23D6A94D'/></linearGradient></defs><rect width='400' height='500' fill='url(%23bgGrad)'/><circle cx='200' cy='180' r='68' fill='none' stroke='url(%23goldGrad)' stroke-width='3'/><circle cx='200' cy='180' r='56' fill='%23171f33'/><path d='M130 370 C130 290 270 290 270 370 Z' fill='none' stroke='url(%23goldGrad)' stroke-width='3'/><path d='M140 370 C140 305 260 305 260 370 Z' fill='%23171f33'/><circle cx='200' cy='175' r='32' fill='url(%23goldGrad)' opacity='0.85'/><text x='200' y='425' fill='%23D6A94D' font-family='Montserrat, sans-serif' font-size='13' font-weight='600' letter-spacing='2' text-anchor='middle'>A QUIET MIND</text><text x='200' y='448' fill='%238e9bb0' font-family='Poppins, sans-serif' font-size='11' text-anchor='middle'>Raihan — Personal Space</text></svg>"
-              alt="Avatar Siluet Raihan — A Quiet Mind in a Digital World" class="about-img" id="profileImg">
-
-            <div class="image-overlay-hint">
-              <span><i class="fa-solid fa-moon"></i> A Quiet Mind</span>
-            </div>
+            <img src="assets/raihan-about.jpeg" alt="Raihan Dani Wibowo mengenakan jas almamater biru" class="about-img"
+              id="profileImg">
           </div>
-          <div class="image-corner-decorations">
-            <span class="corner top-left"></span>
-            <span class="corner bottom-right"></span>
+          <div class="image-corner-decorations" aria-hidden="true">
+            <svg class="about-frame-art" viewBox="0 0 400 710" preserveAspectRatio="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="about-frame-crimson" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#32040d" />
+                  <stop offset=".55" stop-color="#9d1027" />
+                  <stop offset="1" stop-color="#ed2945" />
+                </linearGradient>
+                <linearGradient id="about-frame-drop-gloss" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0" stop-color="#ff9aa7" stop-opacity=".05" />
+                  <stop offset=".5" stop-color="#ff9aa7" stop-opacity=".9" />
+                  <stop offset="1" stop-color="#ff9aa7" stop-opacity=".05" />
+                </linearGradient>
+                <filter id="about-frame-crack-glow" x="-50%" y="-50%" width="200%" height="200%">
+                  <feGaussianBlur stdDeviation="1.2" result="glow" />
+                  <feMerge>
+                    <feMergeNode in="glow" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+              </defs>
+
+              <g class="minimal-cracks">
+                <path class="crack-shadow" d="M1 31L7 25L5 19L12 14L10 8L17 4L24 0" />
+                <path class="crack-highlight" d="M1 31L7 25L5 19L12 14L10 8L17 4L24 0" />
+
+                <path class="crack-shadow" d="M399 679L393 685L395 691L388 696L390 702L383 706L376 710" />
+                <path class="crack-highlight" d="M399 679L393 685L395 691L388 696L390 702L383 706L376 710" />
+              </g>
+
+              <g class="minimal-drops">
+                <path class="minimal-drop drop-short" d="M70 708C67 712 68 717 71 720C74 717 75 713 73 710Z" />
+                <path class="drop-gloss" d="M71 711C70 713 70 715 70 716" />
+                <path class="minimal-drop drop-medium" d="M318 708C314 713 315 719 319 723C323 719 324 714 321 711Z" />
+                <path class="drop-gloss" d="M319 712C318 714 318 716 318 718" />
+                <path class="minimal-drop drop-long" d="M366 707C361 713 362 721 367 727C372 721 373 714 369 710Z" />
+                <path class="drop-gloss" d="M367 712C366 715 366 718 366 720" />
+              </g>
+            </svg>
           </div>
         </div>
 
@@ -193,13 +438,20 @@
             <i class="fa-solid fa-user"></i>
             <span>TENTANG SAYA</span>
           </div>
-          <h2 class="about-title">Menjelajah Dunia Digital dengan <span class="text-gold">Ketenangan</span> &amp; <span
-              class="text-gold">Logika</span></h2>
+          <h2 class="about-title">Menjelajah Dunia Digital dengan <span class="text-gold">Chill</span> &amp; <span
+              class="text-gold">Cihuyy</span></h2>
+          <div class="choso-bloodline-mark choso-mark-variant-md" aria-hidden="true">
+            <span class="mark-line"></span>
+            <svg class="choso-marking-emblem" aria-hidden="true">
+              <use href="#choso-facial-marking" />
+            </svg>
+            <span class="mark-line right"></span>
+          </div>
 
           <div class="about-text">
             <p>
               Halo! Saya <strong>Raihan Dani Wibowo</strong>, seorang mahasiswa yang menyukai suasana tenang,
-              gelap, serta fokus. Di balik layar, saya memiliki rasa ingin tahu yang besar terhadap teknologi, video
+              rapi, serta fokus. Di balik layar, saya memiliki rasa ingin tahu yang besar terhadap teknologi, video
               game,
               dan bagaimana logika bekerja memecahkan masalah.
             </p>
@@ -246,6 +498,53 @@
       </div>
     </div>
   </section>
+
+
+
+  <!-- ========================================================
+       EDUCATION & EXPERIENCE SECTION
+  ======================================================== -->
+  <section class="about-section education-section" id="education">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-tag">
+          <i class="fa-solid fa-graduation-cap"></i>
+          <span>EDUCATION & EXPERIENCE</span>
+        </div>
+        <h2 class="section-title">Pendidikan &amp; <span class="text-gold">Pengalaman</span></h2>
+        <p class="section-subtitle">
+          Catatan singkat tentang tahap pendidikan dan pengalaman yang benar-benar saya miliki saat ini.
+        </p>
+      </div>
+      <div class="education-grid">
+        <article class="interest-card education-card">
+          <div class="interest-icon"><i class="fa-solid fa-book-open"></i></div>
+          <span class="material-index-num">PENDIDIKAN · 2026—SEKARANG</span>
+          <h3>Mahasiswa Sistem Informasi</h3>
+          <p>
+            Saat ini saya menjalani tahap awal perkuliahan di Program Studi Sistem Informasi.
+            Saya sedang membangun pemahaman dasar tentang teknologi, proses bisnis, dan cara
+            memecahkan masalah melalui pembelajaran di kampus.
+          </p>
+        </article>
+        <article class="interest-card education-card">
+          <div class="interest-icon"><i class="fa-solid fa-seedling"></i></div>
+          <span class="material-index-num">PENGALAMAN</span>
+          <h3>Masih dalam Tahap Eksplorasi</h3>
+          <p>
+            Saya belum memiliki pengalaman profesional atau pencapaian formal yang ingin
+            dicantumkan. Fokus saya saat ini adalah belajar, mengikuti proses perkuliahan,
+            dan mengembangkan kemampuan melalui latihan serta proyek pribadi.
+          </p>
+        </article>
+      </div>
+      <div class="about-action education-action">
+        <a href="kaderisasi.html" class="btn btn-gold">Lihat Arsip PARTISI</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="bloodline-divider" aria-hidden="true"></div>
 
   <!-- ========================================================
        INTERESTS SECTION (Minat & Eksplorasi Autentik)
@@ -332,6 +631,8 @@
     </div>
   </section>
 
+  <div class="bloodline-divider" aria-hidden="true"></div>
+
   <!-- ========================================================
        TERMINAL INTERAKTIF (Futuristic Command Console)
   ======================================================== -->
@@ -406,6 +707,8 @@
     </div>
   </section>
 
+  <div class="bloodline-divider" aria-hidden="true"></div>
+
   <!-- ========================================================
        SKILLS SECTION (Keahlian & Kemampuan Teknis)
   ======================================================== -->
@@ -430,7 +733,7 @@
           <div class="skill-icon-wrap">
             <i class="fa-brands fa-html5"></i>
           </div>
-          <h3 class="skill-name">Dasar HTML5</h3>
+          <h3 class="skill-name">Dasar HTML</h3>
           <p class="skill-desc">Mempelajari struktur dokumen semantik, hierarki elemen yang rapi, dan penataan dasar
             kerangka web.</p>
           <div class="skill-tags">
@@ -518,6 +821,8 @@
     </div>
   </section>
 
+  <div class="bloodline-divider" aria-hidden="true"></div>
+
   <!-- ========================================================
        PROJECTS SECTION (Kartu Proyek Interaktif + Filter + Modal)
   ======================================================== -->
@@ -561,7 +866,7 @@
             <p class="project-desc">Website pribadi yang sedang aktif dikembangkan untuk memperkenalkan diri,
               mendokumentasikan proses belajar, dan mengeksplorasi desain gelap dengan bantuan AI.</p>
             <div class="project-tech">
-              <span>HTML5</span>
+              <span>HTML</span>
               <span>Vanilla CSS</span>
               <span>JavaScript</span>
               <span>Vibe Coding</span>
@@ -578,12 +883,12 @@
             <div class="thumb-badge">EKSPERIMEN</div>
             <div class="project-visual-mock visual-gold-matrix">
               <i class="fa-solid fa-sparkles"></i>
-              <span>Golden Firefly Simulation</span>
+              <span>Crimson Bloodline Particle Simulation</span>
             </div>
           </div>
           <div class="project-info">
             <span class="project-cat">Eksplorasi Visual</span>
-            <h3 class="project-title">Eksplorasi Estetika Gelap &amp; Cahaya Emas</h3>
+            <h3 class="project-title">Eksplorasi Estetika Gelap &amp; Blood particle</h3>
             <p class="project-desc">Eksperimen partikel kunang-kunang di atas canvas 2D yang merefleksikan suasana
               tenang, suram, misterius, dan ramah di mata.</p>
             <div class="project-tech">
@@ -662,78 +967,27 @@
   </div>
   <div class="modal-backdrop" id="modalBackdrop"></div>
 
-  <!-- ========================================================
-       CONTACT SECTION (Kontak Personal yang Elegan)
-  ======================================================== -->
-  <section class="contact-section" id="contact">
-    <div class="container">
-      <div class="contact-box">
-        <div class="section-tag">
-          <i class="fa-solid fa-moon"></i>
-          <span>RUANG TENANG</span>
-        </div>
-        <h2 class="contact-title">Koneksi &amp; <span class="text-gold">Langkah Mendatang</span></h2>
-        <p class="contact-desc">
-          Saat ini saya belum mempublikasikan saluran kontak publik atau akun media sosial resmi. Bagian ini disiapkan
-          dan akan diperbarui ketika proyek serta saluran komunikasi siap dibuka.
-        </p>
-
-        <!-- Informasi Status Kontak Autentik -->
-        <div class="contact-status-grid">
-          <div class="contact-status-card">
-            <div class="c-icon"><i class="fa-solid fa-hourglass-half"></i></div>
-            <div class="c-info">
-              <span class="c-label">Status Komunikasi</span>
-              <span class="c-val">Saluran Publik Belum Dibuka</span>
-            </div>
-          </div>
-
-          <div class="contact-status-card">
-            <div class="c-icon"><i class="fa-solid fa-user"></i></div>
-            <div class="c-info">
-              <span class="c-label">Identitas</span>
-              <span class="c-val">Raihan — Mahasiswa &amp; Learner</span>
-            </div>
-          </div>
-
-          <div class="contact-status-card">
-            <div class="c-icon"><i class="fa-solid fa-compass"></i></div>
-            <div class="c-info">
-              <span class="c-label">Prinsip</span>
-              <span class="c-val">A Quiet Mind in a Digital World</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="contact-action-note">
-          <span>* Scroll kebawah untuk melihat Tautan media sosial dan alamat email.</span>
-        </div>
-      </div>
-    </div>
-  </section>
+  <div class="bloodline-divider" aria-hidden="true"></div>
 
   <!-- ========================================================
        SIGNAL PORTAL / ESTABLISH CONNECTION (Kontak & Media Sosial)
   ======================================================== -->
-  <section class="contact-portal" id="signal-portal" aria-labelledby="portalTitle">
+  <section class="contact-portal" id="contact" aria-labelledby="portalTitle">
     <div class="container">
       <div class="contact-portal-box">
-        <!-- Telemetri Kosmik & Frekuensi Signal Portal -->
-        <div class="contact-portal-telemetry">
-          <span class="portal-beacon" aria-hidden="true"></span>
-          <span class="portal-frequency"><i class="fa-solid fa-satellite-dish"></i> SIGNAL PORTAL // FREQUENCY
-            ONLINE</span>
-        </div>
-
         <!-- Header Section Sesuai Spesifikasi -->
         <div class="section-header contact-portal-header">
-          <div class="section-tag">
-            <i class="fa-solid fa-satellite-dish"></i>
-            <span>SIGNAL PORTAL</span>
+          <h2 class="section-title" id="portalTitle">Let's Connect.</h2>
+          <div class="choso-bloodline-mark choso-mark-variant-sm" style="max-width: 280px; margin: 12px auto 20px;"
+            aria-hidden="true">
+            <span class="mark-line"></span>
+            <svg class="choso-marking-emblem" aria-hidden="true">
+              <use href="#choso-facial-marking" />
+            </svg>
+            <span class="mark-line right"></span>
           </div>
-          <h2 class="section-title" id="portalTitle">ESTABLISH <span class="text-gold">CONNECTION</span></h2>
           <p class="section-subtitle">
-            Punya pertanyaan, ingin ngobrol, atau sekadar terhubung? Pilih jalur komunikasi yang paling nyaman buatmu.
+            Temukan dan hubungi saya melalui beberapa platform berikut.
           </p>
         </div>
 
@@ -741,7 +995,7 @@
         <div class="contact-portal-grid">
 
           <!-- Kartu 1: Email (Direct Gateway) -->
-          <article class="contact-portal-card contact-portal-card-featured" data-platform="email">
+          <article class="contact-portal-card" data-platform="email">
             <div class="portal-card-glow" aria-hidden="true"></div>
             <div class="portal-card-header">
               <div class="portal-card-icon portal-icon-email">
@@ -753,9 +1007,6 @@
               </div>
             </div>
             <div class="portal-card-body">
-              <p class="portal-card-desc">Saluran pesan langsung untuk obrolan santai, pertanyaan belajar, maupun
-                potensi kolaborasi.</p>
-              <!-- Placeholder Email (Ganti teks di bawah dengan alamat email asli Anda) -->
               <div class="portal-handle-wrapper">
                 <span class="portal-handle" id="portalEmailText">raihan.dani.w@gmail.com</span>
               </div>
@@ -769,7 +1020,8 @@
               </a>
               <!-- Tombol Copy Address: Salin alamat dengan umpan balik instan -->
               <button type="button" class="portal-btn portal-btn-secondary" id="copyEmailBtn"
-                data-copy="raihan@example.com" aria-label="Salin alamat email raihan@example.com ke clipboard">
+                data-copy="raihan.dani.w@gmail.com"
+                aria-label="Salin alamat email raihan.dani.w@gmail.com ke clipboard">
                 <i class="fa-regular fa-copy" id="copyIcon"></i>
                 <span id="copyBtnText">Copy Address</span>
               </button>
@@ -789,15 +1041,11 @@
               </div>
             </div>
             <div class="portal-card-body">
-              <p class="portal-card-desc">Berbagi kilasan visual santai, suasana proses belajar, dan ketertarikan
-                seputar dunia digital.</p>
-              <!-- Placeholder Instagram (Ganti @username_kamu di bawah) -->
               <div class="portal-handle-wrapper">
                 <span class="portal-handle">@raihan.dani.3</span>
               </div>
             </div>
             <div class="portal-card-actions">
-              <!-- Ganti href dengan URL profil Instagram asli Anda -->
               <a href="https://instagram.com/raihan.dani.3" target="_blank" rel="noopener noreferrer"
                 class="portal-btn portal-btn-outline"
                 aria-label="Buka profil Instagram @raihan.dani.3 (buka di tab baru)">
@@ -807,37 +1055,7 @@
             </div>
           </article>
 
-          <!-- Kartu 3: LinkedIn -->
-          <article class="contact-portal-card" data-platform="linkedin">
-            <div class="portal-card-glow" aria-hidden="true"></div>
-            <div class="portal-card-header">
-              <div class="portal-card-icon portal-icon-linkedin">
-                <i class="fa-brands fa-linkedin-in"></i>
-              </div>
-              <div class="portal-card-meta">
-                <span class="portal-card-badge">Network &amp; Journey</span>
-                <h3 class="portal-card-title">LinkedIn</h3>
-              </div>
-            </div>
-            <div class="portal-card-body">
-              <p class="portal-card-desc">Terhubung secara profesional dan mengikuti perkembangan eksplorasi di bidang
-                teknologi informasi.</p>
-              <!-- Placeholder LinkedIn (Ganti username_kamu di bawah) -->
-              <div class="portal-handle-wrapper">
-                <span class="portal-handle">linkedin.com/in/username_kamu</span>
-              </div>
-            </div>
-            <div class="portal-card-actions">
-              <!-- Ganti href dengan URL profil LinkedIn asli Anda -->
-              <a href="https://linkedin.com/in/username_kamu" target="_blank" rel="noopener noreferrer"
-                class="portal-btn portal-btn-outline" aria-label="Terhubung di LinkedIn (buka di tab baru)">
-                <span>Connect</span>
-                <i class="fa-solid fa-arrow-up-right-from-square"></i>
-              </a>
-            </div>
-          </article>
-
-          <!-- Kartu 4: GitHub -->
+          <!-- Kartu 3: GitHub -->
           <article class="contact-portal-card" data-platform="github">
             <div class="portal-card-glow" aria-hidden="true"></div>
             <div class="portal-card-header">
@@ -850,15 +1068,11 @@
               </div>
             </div>
             <div class="portal-card-body">
-              <p class="portal-card-desc">Ruang repositori untuk menyimpan eksperimen kode mandiri, latihan vibe coding,
-                dan progres belajar.</p>
-              <!-- Placeholder GitHub (Ganti username_kamu di bawah) -->
               <div class="portal-handle-wrapper">
                 <span class="portal-handle">github.com/raihandaniw</span>
               </div>
             </div>
             <div class="portal-card-actions">
-              <!-- Ganti href dengan URL repositori/profil GitHub asli Anda -->
               <a href="https://github.com/raihandaniw" target="_blank" rel="noopener noreferrer"
                 class="portal-btn portal-btn-outline" aria-label="Buka profil GitHub (buka di tab baru)">
                 <span>View Repos</span>
@@ -867,7 +1081,7 @@
             </div>
           </article>
 
-          <!-- Kartu 5: WhatsApp (Opsional) -->
+          <!-- Kartu 4: WhatsApp (Opsional) -->
           <article class="contact-portal-card" data-platform="whatsapp">
             <div class="portal-card-glow" aria-hidden="true"></div>
             <div class="portal-card-header">
@@ -880,16 +1094,12 @@
               </div>
             </div>
             <div class="portal-card-body">
-              <p class="portal-card-desc">Jalur pesan instan langsung untuk koordinasi cepat atau percakapan real-time
-                yang lebih praktis.</p>
-              <!-- Placeholder WhatsApp (Ganti nomor di bawah, format tampilan dan link wa.me) -->
               <div class="portal-handle-wrapper">
                 <span class="portal-handle">+62 858-4543-3800</span>
               </div>
             </div>
             <div class="portal-card-actions">
-              <!-- Ganti nomor di link wa.me berikut dengan nomor aktif (gunakan kode negara 62 tanpa +) -->
-              <a href="https://wa.me/62812xxxxxxxx" target="_blank" rel="noopener noreferrer"
+              <a href="https://wa.me/6285845433800" target="_blank" rel="noopener noreferrer"
                 class="portal-btn portal-btn-outline" aria-label="Buka percakapan WhatsApp (buka di tab baru)">
                 <span>Start Chat</span>
                 <i class="fa-solid fa-arrow-up-right-from-square"></i>

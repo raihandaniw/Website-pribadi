@@ -27,6 +27,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // 8. Signal Portal / Establish Connection (Kontak & Media Sosial)
   initContactPortal();
+
+  // Background music and playback preferences
+  initBackgroundMusic();
 });
 
 // ========================================================
@@ -276,6 +279,139 @@ function initSettingsPanel() {
 }
 
 // ========================================================
+// BACKGROUND MUSIC & PLAYBACK PREFERENCES
+// ========================================================
+function initBackgroundMusic() {
+  const audio = document.getElementById('backgroundMusic');
+  const player = document.getElementById('musicControl');
+  const playButton = document.getElementById('musicPlayButton');
+  const playLabel = document.getElementById('musicPlayLabel');
+  const muteButton = document.getElementById('musicMuteButton');
+  const volumeSlider = document.getElementById('musicVolume');
+  const volumeValue = document.getElementById('musicVolumeValue');
+  const status = document.getElementById('musicStatus');
+
+  if (!audio || !player || !playButton || !playLabel || !muteButton || !volumeSlider || !volumeValue || !status) {
+    return;
+  }
+
+  const readPreference = (key) => {
+    try {
+      return localStorage.getItem(key);
+    } catch (error) {
+      console.warn('Preferensi musik tidak dapat dibaca dari localStorage:', error);
+      return null;
+    }
+  };
+
+  const savePreference = (key, value) => {
+    try {
+      localStorage.setItem(key, value);
+    } catch (error) {
+      console.warn('Preferensi musik tidak dapat disimpan ke localStorage:', error);
+    }
+  };
+
+  const savedVolume = readPreference('pref_music_volume');
+  const parsedVolume = savedVolume === null ? NaN : Number(savedVolume);
+  const initialVolume = Number.isFinite(parsedVolume) ? Math.min(1, Math.max(0, parsedVolume)) : 0.35;
+  const savedMuted = readPreference('pref_music_muted') === 'true';
+  let autoplayBlocked = false;
+  let audioError = false;
+
+  audio.volume = initialVolume;
+  audio.muted = savedMuted;
+  volumeSlider.value = String(initialVolume);
+
+  const renderPlayer = () => {
+    const isPlaying = !audio.paused;
+    const isAudible = isPlaying && !audio.muted && audio.volume > 0;
+    player.classList.toggle('is-playing', isAudible);
+    player.classList.toggle('is-muted', audio.muted);
+    player.classList.toggle('has-error', audioError);
+    playButton.disabled = audioError;
+    playButton.setAttribute('aria-label', isPlaying ? 'Jeda Musik' : (autoplayBlocked ? 'Aktifkan Musik' : 'Putar Musik'));
+    playLabel.textContent = isPlaying ? 'Jeda Musik' : (autoplayBlocked ? 'Aktifkan Musik' : 'Putar Musik');
+    playButton.querySelector('i').className = `fa-solid ${isPlaying ? 'fa-pause' : 'fa-play'}`;
+    muteButton.setAttribute('aria-label', audio.muted ? 'Nyalakan suara musik' : 'Bisukan musik');
+    muteButton.setAttribute('aria-pressed', audio.muted ? 'true' : 'false');
+    muteButton.querySelector('i').className = `fa-solid ${audio.muted ? 'fa-volume-xmark' : 'fa-volume-high'}`;
+    volumeValue.value = `${Math.round(audio.volume * 100)}%`;
+
+    if (audioError) {
+      status.textContent = 'Musik gagal dimuat';
+    } else if (isPlaying) {
+      status.textContent = audio.muted ? 'Memutar · dibisukan' : 'Sedang memutar';
+    } else if (autoplayBlocked) {
+      status.textContent = 'Autoplay diblokir';
+    } else if (audio.muted) {
+      status.textContent = 'Dibisukan';
+    } else {
+      status.textContent = 'Dijeda';
+    }
+  };
+
+  const playAudio = async () => {
+    if (audioError) return;
+
+    try {
+      const playback = audio.play();
+      if (playback && typeof playback.then === 'function') {
+        await playback;
+      }
+      autoplayBlocked = false;
+    } catch (error) {
+      if (error && error.name === 'NotAllowedError') {
+        autoplayBlocked = true;
+      } else if (error && error.name !== 'AbortError') {
+        audioError = true;
+        console.warn('Musik latar tidak dapat diputar:', error);
+      }
+    }
+    renderPlayer();
+  };
+
+  playButton.addEventListener('click', () => {
+    if (audio.paused) {
+      playAudio();
+    } else {
+      audio.pause();
+    }
+  });
+
+  muteButton.addEventListener('click', () => {
+    audio.muted = !audio.muted;
+    savePreference('pref_music_muted', String(audio.muted));
+    renderPlayer();
+  });
+
+  volumeSlider.addEventListener('input', () => {
+    audio.volume = Number(volumeSlider.value);
+    savePreference('pref_music_volume', String(audio.volume));
+    renderPlayer();
+  });
+
+  audio.addEventListener('play', renderPlayer);
+  audio.addEventListener('pause', renderPlayer);
+  audio.addEventListener('volumechange', renderPlayer);
+  const handleAudioError = () => {
+    if (audioError) return;
+    audioError = true;
+    console.warn('File musik latar gagal dimuat:', audio.currentSrc || audio.src);
+    renderPlayer();
+  };
+  audio.addEventListener('error', handleAudioError);
+
+  renderPlayer();
+  if (audio.error) {
+    handleAudioError();
+  }
+  if (!savedMuted) {
+    playAudio();
+  }
+}
+
+// ========================================================
 // 5. TERMINAL INTERAKTIF (CLI SIMULATION)
 // ========================================================
 function initInteractiveTerminal() {
@@ -344,11 +480,11 @@ Saluran kontak publik belum dibuka saat ini.
 Tautan email dan profil sosial resmi akan diperbarui saat ruang kolaborasi
 atau portofolio karya telah siap dipublikasikan.`,
 
-    theme: () => `[THEME SPECS: DARK FUTURISTIC UNIVERSE]
+    theme: () => `[THEME SPECS: CRIMSON BLOODLINE]
 • Filosofi        : "A Quiet Mind in a Digital World" — Tenang, gelap, suram, misterius
 • Background Base : Deep Cosmos (#07090e) & Navy Space (#0d121e)
-• Accent Primary  : Golden Starlight (#D6A94D & #F5D98B)
-• Partikel Canvas : Simulasi kunang-kunang kosmik yang bereaksi lembut terhadap kursor`,
+• Accent Primary  : Blood Scarlet (#FF3856) & Deep Crimson (#E61937)
+• Partikel Canvas : Simulasi tetesan darah abstrak dengan konvergensi & ledakan horizontal Piercing Blood`,
 
     clear: () => {
       terminalOutput.innerHTML = '';
@@ -494,8 +630,8 @@ function initProjectsInteractive() {
     2: {
       category: 'Eksplorasi Visual',
       title: 'Eksplorasi Estetika Gelap & Cahaya Emas',
-      previewHTML: `<i class="fa-solid fa-sparkles" style="font-size: 2.4rem; color: #F5D98B; margin-bottom: 8px;"></i><p>Simulasi Partikel Kunang-Kunang</p>`,
-      description: 'Eksperimen menyusun atmosfer visual yang tenang, suram, dan misterius dengan sentuhan partikel kunang-kunang emas di atas canvas 2D. Dirancang untuk mencerminkan kepribadian yang tenang dan menyukai ruang hening di dunia digital.',
+      previewHTML: `<i class="fa-solid fa-sparkles" style="font-size: 2.4rem; color: #FF3856; margin-bottom: 8px;"></i><p>Simulasi Partikel Crimson Bloodline</p>`,
+      description: 'Eksperimen menyusun atmosfer visual yang tenang, suram, dan misterius dengan sentuhan partikel energi crimson di atas canvas 2D, terinspirasi dinamika kompresi darah dan Piercing Blood.',
       tech: ['HTML5 Canvas 2D', 'JavaScript Logic', 'Golden Aura', 'Dark Mode']
     },
     3: {
@@ -602,6 +738,7 @@ function initFireflyParticles() {
   let fireflies = [];
   let shockwaves = [];
   let sparks = [];
+  let piercingBeams = [];
   let animationFrameId = null;
   let isTabActive = true;
 
@@ -620,13 +757,13 @@ function initFireflyParticles() {
     y: 0,
     active: false,
     timer: 0,
-    nextGather: 320
+    nextGather: 360
   };
 
   let gatherTimer = 0;
   let burstCooldown = 0;
-  const GATHER_RADIUS = 75;
-  const CHARGE_DURATION = 30;
+  const GATHER_RADIUS = 80;
+  const CHARGE_DURATION = 32;
 
   function resize() {
     const parent = canvas.parentElement;
@@ -697,6 +834,9 @@ function initFireflyParticles() {
     }
   });
 
+  /* ========================================================
+     Partikel Crimson Bloodline: Tetesan Darah Abstrak
+  ======================================================== */
   class Firefly {
     constructor() {
       this.reset(true);
@@ -707,7 +847,7 @@ function initFireflyParticles() {
       this.y = initial ? Math.random() * height : height + 10;
 
       // Ukuran partikel halus
-      this.baseRadius = Math.random() * 1.3 + 1.1; // 1.1px - 2.4px
+      this.baseRadius = Math.random() * 1.4 + 1.2; // 1.2px - 2.6px
       this.radius = this.baseRadius;
 
       this.homeX = Math.random() * width;
@@ -719,32 +859,38 @@ function initFireflyParticles() {
 
       this.pulseSpeed = Math.random() * 0.04 + 0.02;
       this.pulseAngle = Math.random() * Math.PI * 2;
-      this.baseAlpha = Math.random() * 0.22 + 0.28;
+      this.baseAlpha = Math.random() * 0.24 + 0.32;
 
       this.scatterTimer = 0;
 
-      // Palet Warna Emas Murni (#D6A94D, #F5D98B, warm radiant amber)
+      // Blood Flow Trail — aliran melengkung di belakang partikel
+      // Hanya ~40% partikel yang memiliki trail (lebih ringan)
+      this.hasTrail = Math.random() < 0.42;
+      this.trail = []; // Array of {x, y}
+      this.trailMaxLen = Math.floor(Math.random() * 7 + 5); // 5–12 titik
+
+      // Palet Warna Crimson Bloodline (Scarlet, Crimson Core, Deep Wine, Hot Ruby Spark)
       const colorType = Math.random();
       if (colorType < 0.65) {
-        // Pure Golden Starlight (#F5D98B)
-        this.colorR = 245;
-        this.colorG = 217;
-        this.colorB = 139;
-      } else if (colorType < 0.9) {
-        // Rich Golden Amber (#D6A94D)
-        this.colorR = 214;
-        this.colorG = 169;
-        this.colorB = 77;
-      } else {
-        // Warm Celestial White-Gold
+        // High Scarlet Glow (#FF3856)
         this.colorR = 255;
-        this.colorG = 245;
-        this.colorB = 200;
+        this.colorG = 56;
+        this.colorB = 86;
+      } else if (colorType < 0.88) {
+        // Deep Crimson Core (#E61937)
+        this.colorR = 230;
+        this.colorG = 25;
+        this.colorB = 55;
+      } else {
+        // Piercing Hot Ruby White (#FFE8ED)
+        this.colorR = 255;
+        this.colorG = 232;
+        this.colorB = 237;
       }
     }
 
     update(targetX, targetY, isTargetActive, isCharging) {
-      this.pulseAngle += isCharging ? this.pulseSpeed * 2.2 : this.pulseSpeed;
+      this.pulseAngle += isCharging ? this.pulseSpeed * 2.4 : this.pulseSpeed;
 
       if (this.scatterTimer > 0) {
         this.scatterTimer--;
@@ -752,8 +898,8 @@ function initFireflyParticles() {
         const dyHome = this.homeY - this.y;
         const distHome = Math.hypot(dxHome, dyHome);
         if (distHome > 20) {
-          this.vx += (dxHome / distHome) * 0.12;
-          this.vy += (dyHome / distHome) * 0.12;
+          this.vx += (dxHome / distHome) * 0.14;
+          this.vy += (dyHome / distHome) * 0.14;
         }
         this.vx *= 0.96;
         this.vy *= 0.96;
@@ -768,17 +914,19 @@ function initFireflyParticles() {
           if (dist < mouse.radius && dist > 1) {
             isAttracted = true;
             const proximity = 1 - dist / mouse.radius;
-            const force = Math.pow(proximity, 1.3) * (isCharging ? 0.42 : 0.28);
+            // Konvergensi terkompresi lebih cepat saat charging
+            const force = Math.pow(proximity, 1.3) * (isCharging ? 0.48 : 0.30);
 
-            const flutter = Math.sin(this.pulseAngle * 2) * 0.5;
+            const flutter = Math.sin(this.pulseAngle * 2.2) * 0.5;
             this.vx += (dx / dist) * force + (dy / dist) * flutter * 0.08;
             this.vy += (dy / dist) * force - (dx / dist) * flutter * 0.08;
 
             if (isCharging && dist < GATHER_RADIUS) {
-              this.vx += (Math.random() - 0.5) * 0.6;
-              this.vy += (Math.random() - 0.5) * 0.6;
-            } else if (dist < 35) {
-              const push = (1 - dist / 35) * 0.25;
+              // Getaran energi terkompresi
+              this.vx += (Math.random() - 0.5) * 0.7;
+              this.vy += (Math.random() - 0.5) * 0.7;
+            } else if (dist < 32) {
+              const push = (1 - dist / 32) * 0.25;
               this.vx -= (dx / dist) * push;
               this.vy -= (dy / dist) * push;
             }
@@ -814,7 +962,7 @@ function initFireflyParticles() {
       }
 
       const speed = Math.hypot(this.vx, this.vy);
-      const maxSpeed = this.scatterTimer > 0 ? 8.5 : (isCharging ? 5.5 : 3.8);
+      const maxSpeed = this.scatterTimer > 0 ? 8.5 : (isCharging ? 5.8 : 3.8);
       if (speed > maxSpeed) {
         this.vx = (this.vx / speed) * maxSpeed;
         this.vy = (this.vy / speed) * maxSpeed;
@@ -822,6 +970,14 @@ function initFireflyParticles() {
 
       this.x += this.vx;
       this.y += this.vy;
+
+      // Record blood flow trail positions
+      if (this.hasTrail) {
+        this.trail.push({ x: this.x, y: this.y });
+        if (this.trail.length > this.trailMaxLen) {
+          this.trail.shift();
+        }
+      }
 
       if (this.x < -40) this.x = width + 40;
       if (this.x > width + 40) this.x = -40;
@@ -831,15 +987,40 @@ function initFireflyParticles() {
 
     draw(isCharging) {
       const pulse = Math.sin(this.pulseAngle);
-      const alpha = Math.max(0.14, Math.min(0.68, this.baseAlpha + pulse * 0.18));
-      const glowRadius = this.radius * (2.6 + (pulse * 0.6) + (isCharging ? 0.9 : 0));
+      const alpha = Math.max(0.18, Math.min(0.78, this.baseAlpha + pulse * 0.20));
+      const glowRadius = this.radius * (2.8 + (pulse * 0.6) + (isCharging ? 1.0 : 0));
 
       ctx.save();
 
-      // Pendaran Lembut Keemasan (Golden Starlight Halo)
+      // === BLOOD FLOW TRAIL (Curved Arc Path) ===
+      if (this.hasTrail && this.trail.length > 2 && !prefersReducedMotion) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(this.trail[0].x, this.trail[0].y);
+
+        // Curved trail using quadratic bezier
+        for (let t = 1; t < this.trail.length - 1; t++) {
+          const mx = (this.trail[t].x + this.trail[t + 1].x) * 0.5;
+          const my = (this.trail[t].y + this.trail[t + 1].y) * 0.5;
+          ctx.quadraticCurveTo(this.trail[t].x, this.trail[t].y, mx, my);
+        }
+        // End at current position
+        ctx.lineTo(this.x, this.y);
+
+        ctx.strokeStyle = `rgba(${this.colorR}, ${this.colorG}, ${this.colorB}, ${alpha * 0.35})`;
+        ctx.lineWidth = this.radius * 0.9;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.shadowBlur = 6;
+        ctx.shadowColor = `rgba(${this.colorR}, ${this.colorG}, ${this.colorB}, 0.4)`;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Pendaran Lembut Crimson Bloodline (Crimson Ambient Halo)
       const gradient = ctx.createRadialGradient(this.x, this.y, 0, this.x, this.y, glowRadius);
-      gradient.addColorStop(0, `rgba(${this.colorR}, ${this.colorG}, ${this.colorB}, ${alpha * 0.55})`);
-      gradient.addColorStop(0.45, `rgba(${this.colorR}, ${this.colorG}, ${this.colorB}, ${alpha * 0.18})`);
+      gradient.addColorStop(0, `rgba(${this.colorR}, ${this.colorG}, ${this.colorB}, ${alpha * 0.60})`);
+      gradient.addColorStop(0.5, `rgba(${this.colorR}, ${this.colorG}, ${this.colorB}, ${alpha * 0.20})`);
       gradient.addColorStop(1, `rgba(${this.colorR}, ${this.colorG}, ${this.colorB}, 0)`);
 
       ctx.fillStyle = gradient;
@@ -847,57 +1028,83 @@ function initFireflyParticles() {
       ctx.arc(this.x, this.y, glowRadius, 0, Math.PI * 2);
       ctx.fill();
 
-      // Inti Partikel
+      // Inti Partikel — teardrop elongated shape saat bergerak cepat
+      const speed = Math.hypot(this.vx, this.vy);
       ctx.beginPath();
-      ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(255, 252, 235, ${alpha * 0.9})`;
-      ctx.shadowBlur = 4;
-      ctx.shadowColor = `rgba(${this.colorR}, ${this.colorG}, ${this.colorB}, ${alpha * 0.5})`;
+      if (speed > 1.8 && !isCharging) {
+        // Teardrop: ellipse memanjang ke arah gerak
+        const angle = Math.atan2(this.vy, this.vx);
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        ctx.rotate(angle);
+        ctx.scale(1 + speed * 0.18, 1);
+        ctx.arc(0, 0, this.radius, 0, Math.PI * 2);
+        ctx.restore();
+      } else {
+        ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+      }
+      ctx.fillStyle = `rgba(255, 240, 243, ${alpha * 0.95})`;
+      ctx.shadowBlur = 5;
+      ctx.shadowColor = `rgba(${this.colorR}, ${this.colorG}, ${this.colorB}, ${alpha * 0.6})`;
       ctx.fill();
 
       ctx.restore();
     }
   }
 
+  /* ========================================================
+     Ledakan Garis Energi Horizontal "Piercing Blood"
+     (Ketsueki Gyōshuku -> Piercing Blood Burst)
+  ======================================================== */
   function triggerBurst(originX, originY) {
     if (prefersReducedMotion) return;
 
-    // Gelombang Kejut Cincin Emas
+    // 1. Pancaran Balok Laser Horizontal "Piercing Blood"
+    piercingBeams.push({
+      y: originY,
+      originX: originX,
+      alpha: 1.0,
+      decay: 0.048 // Berlangsung halus ~21 frame
+    });
+
+    // 2. Gelombang Kejut Cincin Crimson
     shockwaves.push({
       x: originX,
       y: originY,
       radius: 6,
-      maxRadius: 135,
-      opacity: 0.65,
-      speed: 6.0,
-      color: '245, 217, 139'
+      maxRadius: 150,
+      opacity: 0.75,
+      speed: 6.8,
+      color: '230, 25, 55'
     });
 
-    // Percikan Kilau Halus Emas
-    const sparkCount = Math.floor(Math.random() * 4 + 10);
+    // 3. Percikan Kilau Berkecepatan Tinggi Terarah Horizontal
+    const sparkCount = Math.floor(Math.random() * 6 + 18);
     for (let s = 0; s < sparkCount; s++) {
-      const angle = (Math.PI * 2 * s) / sparkCount + (Math.random() - 0.5) * 0.5;
-      const speed = Math.random() * 5.2 + 3.0;
+      const isRight = Math.random() > 0.5;
+      const hSpeed = (Math.random() * 8.5 + 4.5) * (isRight ? 1 : -1);
+      const vSpeed = (Math.random() - 0.5) * 2.2;
       sparks.push({
         x: originX,
         y: originY,
-        vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed,
+        vx: hSpeed,
+        vy: vSpeed,
         life: 1.0,
-        decay: Math.random() * 0.04 + 0.035,
-        size: Math.random() * 1.4 + 0.7,
-        color: '245, 217, 139'
+        decay: Math.random() * 0.038 + 0.03,
+        size: Math.random() * 1.8 + 0.8,
+        color: Math.random() > 0.35 ? '255, 56, 86' : '255, 230, 235'
       });
     }
 
+    // 4. Pembubaran Partikel Secara Organik
     fireflies.forEach(f => {
       const dx = f.x - originX;
       const dy = f.y - originY;
       const dist = Math.hypot(dx, dy) || 1;
 
-      if (dist < 180) {
-        const angle = Math.atan2(dy, dx) + (Math.random() - 0.5) * 0.7;
-        const blastForce = (1 - dist / 180) * 7.5 + 5.5;
+      if (dist < 200) {
+        const angle = Math.atan2(dy, dx) + (Math.random() - 0.5) * 0.6;
+        const blastForce = (1 - dist / 200) * 8.0 + 5.8;
 
         f.vx = Math.cos(angle) * blastForce;
         f.vy = Math.sin(angle) * blastForce;
@@ -908,7 +1115,7 @@ function initFireflyParticles() {
       }
     });
 
-    burstCooldown = 180;
+    burstCooldown = 220; // Cooldown antar-burst sesekali & dekoratif
     gatherTimer = 0;
   }
 
@@ -955,8 +1162,8 @@ function initFireflyParticles() {
       if (ambientCluster.timer > ambientCluster.nextGather) {
         if (!ambientCluster.active) {
           ambientCluster.active = true;
-          ambientCluster.x = width * (0.25 + Math.random() * 0.5);
-          ambientCluster.y = height * (0.25 + Math.random() * 0.5);
+          ambientCluster.x = width * (0.22 + Math.random() * 0.56);
+          ambientCluster.y = height * (0.22 + Math.random() * 0.56);
         }
       }
 
@@ -993,12 +1200,47 @@ function initFireflyParticles() {
       const avgX = clusterCenterX / gatheredCount;
       const avgY = clusterCenterY / gatheredCount;
 
+      // Visualisasi Kompresi Energi Merah (Ketsueki Gyōshuku)
+      if (!prefersReducedMotion) {
+        const chargeProgress = Math.min(1, gatherTimer / CHARGE_DURATION);
+        const coreRadius = Math.max(3, 14 * (1 - chargeProgress * 0.45));
+        const pulse = Math.sin(Date.now() * 0.02) * 1.5;
+
+        ctx.save();
+        // Pendaran radial kompresi
+        const compGrad = ctx.createRadialGradient(avgX, avgY, 0, avgX, avgY, coreRadius * 3.8);
+        compGrad.addColorStop(0, `rgba(255, 56, 86, ${0.45 + chargeProgress * 0.4})`);
+        compGrad.addColorStop(0.55, `rgba(230, 25, 55, ${0.18 + chargeProgress * 0.2})`);
+        compGrad.addColorStop(1, 'rgba(142, 10, 30, 0)');
+        ctx.fillStyle = compGrad;
+        ctx.beginPath();
+        ctx.arc(avgX, avgY, coreRadius * 3.8, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Inti terkompresi padat bercahaya
+        ctx.beginPath();
+        ctx.arc(avgX, avgY, coreRadius + pulse, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 235, 240, ${0.75 + chargeProgress * 0.25})`;
+        ctx.shadowBlur = 14;
+        ctx.shadowColor = 'rgba(255, 56, 86, 0.9)';
+        ctx.fill();
+
+        // Garis fokus horizontal terkompresi
+        ctx.strokeStyle = `rgba(255, 56, 86, ${chargeProgress * 0.85})`;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(avgX - coreRadius * 4, avgY);
+        ctx.lineTo(avgX + coreRadius * 4, avgY);
+        ctx.stroke();
+        ctx.restore();
+      }
+
       if (gatherTimer >= CHARGE_DURATION) {
         triggerBurst(avgX, avgY);
         if (ambientCluster.active) {
           ambientCluster.active = false;
           ambientCluster.timer = 0;
-          ambientCluster.nextGather = Math.floor(Math.random() * 250 + 350);
+          ambientCluster.nextGather = Math.floor(Math.random() * 250 + 380);
         }
       }
     } else {
@@ -1009,6 +1251,89 @@ function initFireflyParticles() {
       firefly.update(activeTargetX, activeTargetY, isTargetActive, isCharging);
       firefly.draw(isCharging);
     });
+
+    // === FLOWING BLOOD ARC CONNECTIONS (Blood Manipulation Flow) ===
+    // Draw softly glowing curved arcs between pairs of nearby particles
+    if (!prefersReducedMotion) {
+      const connectionRadius = 90;
+      for (let i = 0; i < fireflies.length; i++) {
+        const a = fireflies[i];
+        for (let j = i + 1; j < fireflies.length; j++) {
+          const b = fireflies[j];
+          const dist = Math.hypot(a.x - b.x, a.y - b.y);
+          if (dist < connectionRadius && dist > 10) {
+            const opacity = (1 - dist / connectionRadius) * 0.18;
+
+            // Curved arc via midpoint offset (organic blood flow)
+            const midX = (a.x + b.x) / 2;
+            const midY = (a.y + b.y) / 2;
+            const perpX = -(b.y - a.y) * 0.22;
+            const perpY = (b.x - a.x) * 0.22;
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.quadraticCurveTo(midX + perpX, midY + perpY, b.x, b.y);
+            ctx.strokeStyle = `rgba(230, 25, 55, ${opacity})`;
+            ctx.lineWidth = 1;
+            ctx.lineCap = 'round';
+            ctx.shadowBlur = 4;
+            ctx.shadowColor = 'rgba(230, 25, 55, 0.4)';
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+      }
+    }
+
+    // Render Pancaran Laser Horizontal Piercing Blood
+    for (let i = piercingBeams.length - 1; i >= 0; i--) {
+      const beam = piercingBeams[i];
+      beam.alpha -= beam.decay;
+      if (beam.alpha <= 0) {
+        piercingBeams.splice(i, 1);
+        continue;
+      }
+
+      ctx.save();
+      // Aura luar crimson mekar
+      ctx.beginPath();
+      ctx.moveTo(0, beam.y);
+      ctx.lineTo(width, beam.y);
+      ctx.strokeStyle = `rgba(230, 25, 55, ${beam.alpha * 0.40})`;
+      ctx.lineWidth = Math.max(1, 15 * beam.alpha);
+      ctx.shadowBlur = 20;
+      ctx.shadowColor = 'rgba(230, 25, 55, 0.85)';
+      ctx.stroke();
+
+      // Balok laser scarlet berenergi tinggi
+      ctx.beginPath();
+      ctx.moveTo(0, beam.y);
+      ctx.lineTo(width, beam.y);
+      ctx.strokeStyle = `rgba(255, 56, 86, ${beam.alpha * 0.88})`;
+      ctx.lineWidth = Math.max(1, 4 * beam.alpha);
+      ctx.shadowBlur = 12;
+      ctx.shadowColor = 'rgba(255, 56, 86, 0.95)';
+      ctx.stroke();
+
+      // Filamen inti tertajam putih-ruby
+      ctx.beginPath();
+      ctx.moveTo(0, beam.y);
+      ctx.lineTo(width, beam.y);
+      ctx.strokeStyle = `rgba(255, 245, 248, ${beam.alpha * 0.95})`;
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      // Titik fokus asal ledakan
+      ctx.beginPath();
+      ctx.arc(beam.originX, beam.y, 6 * beam.alpha, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255, 255, 255, ${beam.alpha * 0.92})`;
+      ctx.shadowBlur = 14;
+      ctx.shadowColor = 'rgba(255, 56, 86, 0.9)';
+      ctx.fill();
+
+      ctx.restore();
+    }
 
     // Render Shockwaves
     for (let i = shockwaves.length - 1; i >= 0; i--) {
@@ -1024,10 +1349,10 @@ function initFireflyParticles() {
       ctx.save();
       ctx.beginPath();
       ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
-      ctx.strokeStyle = `rgba(${sw.color}, ${sw.opacity * 0.45})`;
-      ctx.lineWidth = Math.max(1, 2.2 * sw.opacity);
-      ctx.shadowBlur = 4;
-      ctx.shadowColor = `rgba(${sw.color}, ${sw.opacity * 0.3})`;
+      ctx.strokeStyle = `rgba(${sw.color}, ${sw.opacity * 0.50})`;
+      ctx.lineWidth = Math.max(1, 2.4 * sw.opacity);
+      ctx.shadowBlur = 6;
+      ctx.shadowColor = `rgba(${sw.color}, ${sw.opacity * 0.35})`;
       ctx.stroke();
       ctx.restore();
     }
@@ -1049,7 +1374,7 @@ function initFireflyParticles() {
       ctx.save();
       ctx.beginPath();
       ctx.arc(sp.x, sp.y, sp.size, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(${sp.color}, ${sp.life * 0.55})`;
+      ctx.fillStyle = `rgba(${sp.color}, ${sp.life * 0.65})`;
       ctx.fill();
       ctx.restore();
     }
@@ -1070,7 +1395,7 @@ function initContactPortal() {
   const copyIcon = document.getElementById('copyIcon');
   const portalToast = document.getElementById('portalToast');
   const portalToastText = document.getElementById('portalToastText');
-  const signalPortal = document.getElementById('signal-portal');
+  const contactSection = document.getElementById('contact');
   const contactNavLink = document.querySelector('.nav-link[href="#contact"]');
 
   if (!copyEmailBtn) return;
@@ -1127,8 +1452,10 @@ function initContactPortal() {
 
   // Event Listener Klik Tombol Salin Email
   copyEmailBtn.addEventListener('click', async () => {
-    const emailToCopy = copyEmailBtn.getAttribute('data-copy') || 
-      (document.getElementById('portalEmailText') ? document.getElementById('portalEmailText').textContent.trim() : 'raihan@example.com');
+    const emailToCopy = copyEmailBtn.getAttribute('data-copy') ||
+      (document.getElementById('portalEmailText')
+        ? document.getElementById('portalEmailText').textContent.trim()
+        : 'raihan.dani.w@gmail.com');
 
     const isSuccess = await copyTextToClipboard(emailToCopy);
 
@@ -1156,15 +1483,15 @@ function initContactPortal() {
     }
   });
 
-  // Sinkronisasi Scroll: Sorot link CONTACT pada navbar saat Signal Portal terlihat di layar
-  if (signalPortal && contactNavLink) {
+  // Keep the Contact navbar link active while the contact section is in view.
+  if (contactSection && contactNavLink) {
     window.addEventListener('scroll', () => {
       const scrollY = window.scrollY;
       const triggerOffset = scrollY + 160;
-      const portalTop = signalPortal.offsetTop;
-      const portalHeight = signalPortal.offsetHeight;
+      const contactTop = contactSection.offsetTop;
+      const contactHeight = contactSection.offsetHeight;
 
-      if (triggerOffset >= portalTop && triggerOffset < portalTop + portalHeight) {
+      if (triggerOffset >= contactTop && triggerOffset < contactTop + contactHeight) {
         document.querySelectorAll('.nav-menu .nav-link').forEach(link => link.classList.remove('active'));
         contactNavLink.classList.add('active');
       }
@@ -1172,4 +1499,4 @@ function initContactPortal() {
   }
 }
 
-
+// ========================================================
